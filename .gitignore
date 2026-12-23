@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.vercel/
+logs/
+*.log
+.DS_Store
+Thumbs.db
+.env
+.env.*
+!.env.example
+coverage/
+.svelte-kit/

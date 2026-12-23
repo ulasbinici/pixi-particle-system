@@ -1,0 +1,130 @@
+# Roadmap
+
+This repository will ship a PixiJS 8 particle system and a visual editor. Runtime applications load a JSON effect. The editor authors that JSON. Playground hosts both during development.
+
+**Current milestone: v0.2 · Single emitter runtime**
+
+**Next milestone: v0.3 · Runtime API and docs**
+
+## Product goals
+
+- Provide a PixiJS 8 particle runtime that uses `ParticleContainer` and `Particle`.
+- Keep simulation independent of the display object so a later Sprite or Spine renderer can be added.
+- Author complex effects as emitter nodes connected by events.
+- Export readable, versioned JSON that a game can load without the editor.
+- Publish the runtime and editor as npm packages.
+- Keep documentation complete enough for community developers to install, author, and play effects.
+
+## Locked decisions
+
+| Topic | Decision |
+| --- | --- |
+| Independence | The packages do not depend on Orbit or any editor host. |
+| Packages | Runtime package, editor package, and a private playground app. |
+| Graph model | Each node is an emitter with a behavior stack. Edges are events. |
+| Clock | `update(deltaSeconds)` is always available. `autoUpdate` may attach to `Ticker.shared`. |
+| Renderer v1 | PixiJS 8 `ParticleContainer`. Particle state stays renderer-agnostic. |
+| Physics | Out of scope for the first release. |
+| Legacy configs | No importer for older Pixi particle-emitter JSON. |
+| Textures | The host supplies `Texture` instances. Packages do not fetch URLs. |
+| Language | Source, comments, UI copy, tests, and documentation are English. |
+| Git | Work lands on `dev`. `main` holds published versions. Each approved release is tagged. |
+| Hosting | Vercel will publish the playground and the editor. Production follows `main`. Preview follows `dev`. |
+
+## Package layout
+
+| Path | Role |
+| --- | --- |
+| `packages/particles` | PixiJS 8 runtime. Loads effect JSON and owns emitters, behaviors, pooling, and graph playback. |
+| `packages/editor` | Svelte 5 and Svelte Flow authoring UI. Writes editor documents and runtime JSON. |
+| `apps/playground` | Local and Vercel host for runtime demos and the editor. |
+| `examples/` | Sample effects and integration snippets. |
+
+Temporary npm names: `@pixi-fx/particles` and `@pixi-fx/particle-editor`. Confirm the public names before the first publish.
+
+## JSON
+
+Two documents share the same effect data.
+
+- Editor document: effect data plus node positions, names, and other authoring layout.
+- Runtime document: emitters, behaviors, links, and version. Layout is omitted.
+
+The schema stays readable by hand. Field names describe the effect, not the editor widgets.
+
+## Milestones
+
+### v0.1 · Repository foundation
+
+Completed.
+
+- Create the npm workspace, TypeScript config, and package boundaries.
+- Add `README.md`, this roadmap, license, and ignore rules.
+- Initialize git with `main` and `dev`.
+- Keep `_draft_example` out of the repository.
+
+### v0.2 · Single emitter runtime
+
+- Add effect JSON types, defaults, and validation.
+- Implement one emitter with pooling, lifetime, rate, burst, and max particles.
+- Drive playback with `update(deltaSeconds)` and optional `autoUpdate`.
+- Render with `ParticleContainer`.
+- Ship the first behaviors: spawn point, rectangle, circle or ring, burst; speed; acceleration; rotation; color; alpha; scale; blend; single texture and atlas frame.
+- Show a live emitter in the playground.
+
+### v0.3 · Runtime API and docs
+
+- Document install, texture ownership, ticker usage, and cleanup.
+- Add playground presets for trail, fountain, explosion, and snow.
+- Cover validation and playback with automated tests.
+
+### v0.4 · Event graph runtime
+
+- Compile a graph of emitters and event links.
+- Support Birth, Death, Interval, Lifetime, and Trigger.
+- Apply delay, count, probability, and optional inheritance of velocity, color, scale, and rotation.
+- Reject cycles and unreachable nodes during validation.
+- Play a chained effect in the playground.
+
+### v0.5 · Editor package
+
+- Build the Svelte Flow canvas: pan, zoom, select, connect, and delete.
+- Edit emitter settings and the behavior stack in an inspector.
+- Preview the selected emitter and the full graph with PixiJS.
+- Import and export editor documents and runtime JSON.
+
+### v0.6 · Playground and editor hosting
+
+- Serve the playground and editor as separate Vercel projects.
+- Publish preview deployments from `dev` and production deployments from `main`.
+- Add a short authoring guide for community users.
+
+### v0.7 · First public release
+
+- Freeze the v1 JSON schema.
+- Publish both packages to npm.
+- Tag the release on `main`.
+- Document versioning, changelog, and upgrade notes.
+
+## Later
+
+These stay out of the first release unless a milestone explicitly pulls them in.
+
+- Sprite renderer and Spine particles
+- Path movement, polygonal spawn chains, animated sheets, and random textures
+- Physics bodies and Collision events
+- Custom user behaviors
+- npm provenance, changelog automation, and additional examples
+
+## Documentation checklist
+
+Before the first public release, the repository should include:
+
+- Root `README.md` with install, packages, and quick start
+- Runtime API notes
+- JSON schema reference
+- Editor usage and export steps
+- Playground instructions
+- `CHANGELOG.md`
+- License
+
+Update this file when a milestone ships or the scope changes. Move finished work into the milestone notes and keep the current and next milestones accurate.
