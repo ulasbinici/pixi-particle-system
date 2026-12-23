@@ -49,8 +49,10 @@ The host supplies the PixiJS `Texture`. See [docs/runtime.md](docs/runtime.md), 
 
 ## Live apps
 
-- Playground: [https://pixi-particle-playground.vercel.app](https://pixi-particle-playground.vercel.app)
-- Editor: [https://pixi-particle-editor.vercel.app](https://pixi-particle-editor.vercel.app)
+- Playground: [https://ulasbinici.github.io/pixi-particle-system/playground/](https://ulasbinici.github.io/pixi-particle-system/playground/)
+- Editor: [https://ulasbinici.github.io/pixi-particle-system/editor/](https://ulasbinici.github.io/pixi-particle-system/editor/)
+- Playground on Vercel: [https://pixi-particle-playground.vercel.app](https://pixi-particle-playground.vercel.app)
+- Editor on Vercel: [https://pixi-particle-editor.vercel.app](https://pixi-particle-editor.vercel.app)
 
 ## Playground
 

@@ -4,8 +4,8 @@ Use the editor to build an effect, then play the exported runtime JSON in a game
 
 ## Open the apps
 
-- Editor: [https://pixi-particle-editor.vercel.app](https://pixi-particle-editor.vercel.app) or [http://localhost:5174/](http://localhost:5174/) after `npm run dev:editor`
-- Playground: [https://pixi-particle-playground.vercel.app](https://pixi-particle-playground.vercel.app) or [http://localhost:5173/](http://localhost:5173/) after `npm run dev`
+- Editor: [https://ulasbinici.github.io/pixi-particle-system/editor/](https://ulasbinici.github.io/pixi-particle-system/editor/) or [http://localhost:5174/](http://localhost:5174/) after `npm run dev:editor`
+- Playground: [https://ulasbinici.github.io/pixi-particle-system/playground/](https://ulasbinici.github.io/pixi-particle-system/playground/) or [http://localhost:5173/](http://localhost:5173/) after `npm run dev`
 
 ## Build an effect
 

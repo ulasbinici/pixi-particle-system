@@ -1,0 +1,64 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Build playground
+        run: npm run build --workspace @pixi-fx/playground
+        env:
+          GITHUB_PAGES: "true"
+
+      - name: Build editor
+        run: npm run build --workspace @pixi-fx/editor
+        env:
+          GITHUB_PAGES: "true"
+
+      - name: Assemble site
+        run: |
+          mkdir -p site/playground site/editor
+          cp pages/index.html site/index.html
+          cp -R apps/playground/dist/. site/playground/
+          cp -R apps/editor/dist/. site/editor/
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

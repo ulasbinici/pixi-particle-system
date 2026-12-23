@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Host the playground and editor as separate apps.
+- Publish the playground and editor to GitHub Pages.
 - Add a searchable grouped preset picker to the playground.
 - Load the `particle-vfx` multi-pack atlas in built-in presets.
 
