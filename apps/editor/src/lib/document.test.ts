@@ -40,6 +40,10 @@ describe("editor documents", () => {
   it("keeps atlas frames on the editor document and omits them from runtime JSON", () => {
     const document = createEmptyDocument();
     expect(document.assets.frames.map((frame) => frame.name)).toContain("circle");
+    expect(document.effect.nodes[0].emitter.behaviors).toContainEqual({
+      type: "texture",
+      frame: "circle",
+    });
     expect(toRuntimeEffect(document)).not.toHaveProperty("assets");
   });
 

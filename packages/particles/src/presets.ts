@@ -1,5 +1,215 @@
 import { cloneEffect } from "./defaults";
-import type { EffectConfig } from "./types";
+import type { EffectConfig, EffectNode, EmitterConfig } from "./types";
+
+const FIREWORK_LOOP = 2.68;
+
+function shineEmitter(
+  seed: number,
+  extras: Partial<EmitterConfig> & Pick<EmitterConfig, "lifetime" | "behaviors">,
+): EmitterConfig {
+  return {
+    rate: 0,
+    burst: 0,
+    maxParticles: 64,
+    emitterLifetime: -1,
+    seed,
+    ...extras,
+  };
+}
+
+function fireworkShow(
+  name: string,
+  seed: number,
+  sourceLife: number,
+  petalStart: number,
+  petalColor: string,
+  heartColor: string,
+): EffectConfig {
+  const nodes: EffectNode[] = [
+    {
+      id: "source",
+      emitter: shineEmitter(seed, {
+        lifetime: { min: sourceLife, max: sourceLife },
+        burst: 1,
+        rate: 1 / FIREWORK_LOOP,
+        maxParticles: 4,
+        behaviors: [
+          { type: "spawnPoint" },
+          { type: "speed", min: 583, max: 656, angle: -90, spread: 19 },
+          { type: "acceleration", x: 0, y: 298 },
+          { type: "texture", frame: "shine" },
+          {
+            type: "scale",
+            stops: [
+              { time: 0, value: 48 },
+              { time: 1, value: 18 },
+            ],
+            minMultiplier: 0.8,
+          },
+          { type: "color", stops: [{ time: 0, value: "#ffe4b9" }, { time: 1, value: "#ffe4b9" }] },
+          { type: "blend", mode: "add" },
+        ],
+      }),
+    },
+    {
+      id: "trail",
+      emitter: shineEmitter(37, {
+        lifetime: { min: 0.48, max: 0.48 },
+        maxParticles: 240,
+        behaviors: [
+          { type: "spawnPoint" },
+          { type: "speed", min: 14, max: 49, angle: -90, spread: 360 },
+          { type: "acceleration", x: 0, y: 130 },
+          { type: "texture", frame: "shine" },
+          {
+            type: "scale",
+            stops: [
+              { time: 0, value: 21 },
+              { time: 1, value: 1 },
+            ],
+            minMultiplier: 0.8,
+          },
+          {
+            type: "alpha",
+            stops: [
+              { time: 0, value: 1 },
+              { time: 1, value: 0 },
+            ],
+          },
+          { type: "color", stops: [{ time: 0, value: "#ffad5f" }, { time: 1, value: "#ffad5f" }] },
+          { type: "blend", mode: "add" },
+        ],
+      }),
+    },
+    {
+      id: "petals",
+      emitter: shineEmitter(37, {
+        lifetime: { min: 1.68, max: 1.68 },
+        maxParticles: 80,
+        behaviors: [
+          { type: "spawnBurst", radius: 3, startAngle: petalStart },
+          { type: "speed", min: 187, max: 247, angle: -90, spread: 360 },
+          { type: "acceleration", x: 0, y: 152 },
+          { type: "texture", frame: "shine" },
+          {
+            type: "scale",
+            stops: [
+              { time: 0, value: 38 },
+              { time: 0.5, value: 28 },
+              { time: 1, value: 2 },
+            ],
+            minMultiplier: 0.8,
+          },
+          { type: "color", stops: [{ time: 0, value: petalColor }, { time: 1, value: petalColor }] },
+          { type: "blend", mode: "add" },
+        ],
+      }),
+    },
+    {
+      id: "heart",
+      emitter: shineEmitter(37, {
+        lifetime: { min: 1.1, max: 1.1 },
+        maxParticles: 48,
+        behaviors: [
+          { type: "spawnPoint" },
+          { type: "speed", min: 50, max: 120, angle: -90, spread: 360 },
+          { type: "acceleration", x: 0, y: 150 },
+          { type: "texture", frame: "shine" },
+          {
+            type: "scale",
+            stops: [
+              { time: 0, value: 43 },
+              { time: 1, value: 1 },
+            ],
+            minMultiplier: 0.8,
+          },
+          { type: "color", stops: [{ time: 0, value: heartColor }, { time: 1, value: heartColor }] },
+          { type: "blend", mode: "add" },
+        ],
+      }),
+    },
+    {
+      id: "embers",
+      emitter: shineEmitter(37, {
+        lifetime: { min: 0.46, max: 0.46 },
+        maxParticles: 800,
+        behaviors: [
+          { type: "spawnPoint" },
+          { type: "speed", min: 8, max: 32, angle: -90, spread: 360 },
+          { type: "acceleration", x: 0, y: 186 },
+          { type: "texture", frame: "shine" },
+          {
+            type: "scale",
+            stops: [
+              { time: 0, value: 20 },
+              { time: 1, value: 2 },
+            ],
+            minMultiplier: 0.8,
+          },
+          {
+            type: "alpha",
+            stops: [
+              { time: 0, value: 1 },
+              { time: 1, value: 0 },
+            ],
+          },
+          { type: "color", stops: [{ time: 0, value: petalColor }, { time: 1, value: petalColor }] },
+          { type: "blend", mode: "add" },
+        ],
+      }),
+    },
+    {
+      id: "twinkle",
+      emitter: shineEmitter(37, {
+        lifetime: { min: 0.38, max: 0.38 },
+        maxParticles: 80,
+        behaviors: [
+          { type: "spawnPoint" },
+          { type: "speed", min: 9, max: 41, angle: -90, spread: 360 },
+          { type: "acceleration", x: 0, y: 240 },
+          { type: "texture", frame: "shine" },
+          {
+            type: "scale",
+            stops: [
+              { time: 0, value: 12 },
+              { time: 0.5, value: 36 },
+              { time: 1, value: 0 },
+            ],
+            minMultiplier: 0.8,
+          },
+          { type: "blend", mode: "add" },
+        ],
+      }),
+    },
+  ];
+
+  return {
+    version: 1,
+    name,
+    nodes,
+    links: [
+      { from: "source", to: "trail", event: "interval", interval: 0.035, count: 2 },
+      { from: "source", to: "petals", event: "death", count: 60 },
+      { from: "source", to: "heart", event: "death", count: 35 },
+      {
+        from: "petals",
+        to: "embers",
+        event: "interval",
+        interval: 0.048,
+        count: 1,
+        inherit: { velocity: 0.08 },
+      },
+      {
+        from: "petals",
+        to: "twinkle",
+        event: "lifetime",
+        at: 0.76,
+        probability: 0.38,
+        count: 1,
+      },
+    ],
+  };
+}
 
 export const presets = {
   trail: {
@@ -16,6 +226,7 @@ export const presets = {
         { type: "spawnPoint" },
         { type: "speed", min: 20, max: 50, angle: 180, spread: 24 },
         { type: "acceleration", x: 0, y: 10 },
+        { type: "texture", frame: "circle" },
         {
           type: "color",
           stops: [
@@ -56,6 +267,7 @@ export const presets = {
         { type: "speed", min: 220, max: 320, angle: -90, spread: 28 },
         { type: "acceleration", x: 0, y: 420 },
         { type: "rotation", startMin: 0, startMax: 360, speedMin: -120, speedMax: 120 },
+        { type: "texture", frame: "circle" },
         {
           type: "color",
           stops: [
@@ -96,6 +308,7 @@ export const presets = {
         { type: "spawnBurst", radius: 4 },
         { type: "speed", min: 140, max: 280, angle: 0, spread: 360 },
         { type: "acceleration", x: 0, y: 80 },
+        { type: "texture", frame: "circle" },
         {
           type: "color",
           stops: [
@@ -137,6 +350,7 @@ export const presets = {
         { type: "speed", min: 30, max: 70, angle: 90, spread: 18 },
         { type: "acceleration", x: 8, y: 12 },
         { type: "rotation", startMin: 0, startMax: 360, speedMin: -40, speedMax: 40 },
+        { type: "texture", frame: "circle" },
         {
           type: "color",
           stops: [
@@ -259,6 +473,7 @@ export const presets = {
             { type: "spawnPoint" },
             { type: "speed", min: 260, max: 300, angle: -90, spread: 8 },
             { type: "acceleration", x: 0, y: 40 },
+            { type: "texture", frame: "circle" },
             {
               type: "color",
               stops: [
@@ -290,6 +505,7 @@ export const presets = {
             { type: "spawnBurst", radius: 2 },
             { type: "speed", min: 80, max: 180, angle: 0, spread: 360 },
             { type: "acceleration", x: 0, y: 90 },
+            { type: "texture", frame: "circle" },
             {
               type: "color",
               stops: [
@@ -327,6 +543,9 @@ export const presets = {
       },
     ],
   },
+  lagoon: fireworkShow("Lagoon", 529, 1.39, 0, "#64eeff", "#618bff"),
+  rose: fireworkShow("Rose", 784, 1.57, 6, "#ff558d", "#ffac89"),
+  aurora: fireworkShow("Aurora", 1039, 1.32, 12, "#c585ff", "#78fff1"),
 } as const satisfies Record<string, EffectConfig>;
 
 export type PresetName = keyof typeof presets;

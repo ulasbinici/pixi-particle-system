@@ -12,7 +12,9 @@ export class Emitter {
   onSpawn?: (particle: ParticleState) => void;
   onDeath?: (particle: ParticleState) => void;
   onLifetime?: (particle: ParticleState, at: number) => void;
+  onInterval?: (particle: ParticleState, interval: number) => void;
   lifetimeMarks: number[] = [];
+  intervalMarks: number[] = [];
   private readonly behaviors: CompiledBehaviors;
   private random: () => number;
   private spawnTimer = 0;
@@ -57,6 +59,7 @@ export class Emitter {
       if (!particle.alive) continue;
       particle.age += deltaSeconds;
       this.emitLifetime(particle);
+      this.emitInterval(particle, deltaSeconds);
       if (particle.age >= particle.lifetime) {
         this.onDeath?.(particle);
         this.behaviors.recycle(particle);
@@ -88,6 +91,17 @@ export class Emitter {
 
   spawnWave(count: number, origin?: SpawnOrigin, inherit?: InheritConfig) {
     for (let i = 0; i < count; i++) this.spawnOne(i, count, origin, inherit);
+  }
+
+  private emitInterval(particle: ParticleState, deltaSeconds: number) {
+    if (!this.onInterval || this.intervalMarks.length === 0) return;
+    const previous = particle.age - deltaSeconds;
+    for (const interval of this.intervalMarks) {
+      if (interval <= 0) continue;
+      const before = Math.floor((previous + 1e-9) / interval);
+      const after = Math.floor((particle.age + 1e-9) / interval);
+      for (let step = before; step < after; step += 1) this.onInterval(particle, interval);
+    }
   }
 
   private emitLifetime(particle: ParticleState) {

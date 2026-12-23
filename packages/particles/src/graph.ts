@@ -43,7 +43,6 @@ export class ParticleGraph {
   readonly roots: string[];
   private readonly links: EffectLink[];
   private readonly pending: PendingEvent[] = [];
-  private readonly intervalTimers = new Map<EffectLink, number>();
   private random: () => number;
   private readonly seed: number;
   private emitting = true;
@@ -63,15 +62,20 @@ export class ParticleGraph {
       emitter.lifetimeMarks = this.links
         .filter((link) => link.from === node.id && link.event === "lifetime")
         .map((link) => link.at ?? 1);
+      emitter.intervalMarks = [
+        ...new Set(
+          this.links
+            .filter((link) => link.from === node.id && link.event === "interval")
+            .map((link) => link.interval ?? 0),
+        ),
+      ];
       emitter.onSpawn = (particle) => this.fire("birth", node.id, snapshot(particle));
       emitter.onDeath = (particle) => this.fire("death", node.id, snapshot(particle));
       emitter.onLifetime = (particle, at) =>
         this.fire("lifetime", node.id, snapshot(particle), at);
+      emitter.onInterval = (particle, interval) =>
+        this.fireInterval(node.id, snapshot(particle), interval);
       this.nodes.set(node.id, emitter);
-    }
-
-    for (const link of this.links) {
-      if (link.event === "interval") this.intervalTimers.set(link, 0);
     }
   }
 
@@ -104,7 +108,6 @@ export class ParticleGraph {
       throw new Error("deltaSeconds must be a finite number >= 0");
 
     for (const emitter of this.nodes.values()) emitter.update(deltaSeconds);
-    this.advanceIntervals(deltaSeconds);
     this.advancePending(deltaSeconds);
     this.flushReady();
   }
@@ -112,7 +115,6 @@ export class ParticleGraph {
   reset() {
     this.pending.length = 0;
     this.random = createRandom(this.seed);
-    for (const link of this.intervalTimers.keys()) this.intervalTimers.set(link, 0);
     for (const emitter of this.nodes.values()) emitter.reset();
     this.emit = true;
   }
@@ -127,6 +129,14 @@ export class ParticleGraph {
       if (link.trigger === name) this.queue(link, ORIGIN);
     }
     this.flushReady();
+  }
+
+  private fireInterval(from: string, origin: SpawnOrigin, interval: number) {
+    for (const link of this.links) {
+      if (link.from !== from || link.event !== "interval") continue;
+      if ((link.interval ?? 0) !== interval) continue;
+      this.queue(link, origin);
+    }
   }
 
   private fire(
@@ -164,19 +174,6 @@ export class ParticleGraph {
     const target = this.nodes.get(link.to);
     if (!target) return;
     target.spawnWave(link.count ?? 1, origin, link.inherit);
-  }
-
-  private advanceIntervals(deltaSeconds: number) {
-    if (!this.emitting) return;
-    for (const [link, elapsed] of this.intervalTimers) {
-      const interval = link.interval ?? 0;
-      let next = elapsed + deltaSeconds;
-      while (next >= interval) {
-        this.queue(link, ORIGIN);
-        next -= interval;
-      }
-      this.intervalTimers.set(link, next);
-    }
   }
 
   private advancePending(deltaSeconds: number) {

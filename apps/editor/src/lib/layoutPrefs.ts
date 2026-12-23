@@ -15,6 +15,8 @@ export type EditorLayoutPrefs = {
   previewOpen: boolean;
   previewPlace: PreviewPlace;
   previewSize: number;
+  assetsCollapsed: boolean;
+  assetsHeight: number;
   float: FloatLayout;
 };
 
@@ -46,6 +48,8 @@ export function defaultLayoutPrefs(): EditorLayoutPrefs {
     previewOpen: true,
     previewPlace: "float",
     previewSize: 360,
+    assetsCollapsed: true,
+    assetsHeight: 220,
     float: defaultFloatLayout(),
   };
 }
@@ -64,6 +68,9 @@ export function normalizeLayoutPrefs(value: unknown): EditorLayoutPrefs {
       ? (raw.previewPlace as PreviewPlace)
       : fallback.previewPlace,
     previewSize: finiteNumber(raw.previewSize, fallback.previewSize),
+    assetsCollapsed:
+      typeof raw.assetsCollapsed === "boolean" ? raw.assetsCollapsed : fallback.assetsCollapsed,
+    assetsHeight: Math.min(480, Math.max(140, finiteNumber(raw.assetsHeight, fallback.assetsHeight))),
     float: {
       left: finiteNumber(float.left, fallback.float.left),
       top: finiteNumber(float.top, fallback.float.top),

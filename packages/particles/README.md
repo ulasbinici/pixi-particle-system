@@ -9,6 +9,7 @@ import { ParticleEffect, getPreset } from "@pixi-fx/particles";
 
 const effect = new ParticleEffect({
   texture,
+  frames: { circle: texture },
   config: getPreset("fountain"),
   autoUpdate: true,
 });

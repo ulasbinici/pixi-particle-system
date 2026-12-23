@@ -3,9 +3,8 @@
   import { getBehavior, type EventKind } from "@pixi-fx/particles";
   import { behaviorChoices, createBehavior } from "./behaviors";
   import { behaviorIcon } from "./behaviorIcons";
-  import AssetPanel from "./AssetPanel.svelte";
   import BehaviorFields from "./BehaviorFields.svelte";
-  import { frameNames, syncBehaviorFrames } from "./assets";
+  import { frameNames } from "./assets";
   import { linkId } from "./document";
   import type { EditorDocument } from "./types";
 
@@ -143,13 +142,6 @@
 </script>
 
 <aside class={{ left: dock === "left" }}>
-  <AssetPanel
-    bind:assets={document.assets}
-    onChange={() => {
-      syncBehaviorFrames(document);
-      onChange();
-    }}
-  />
   {#if link}
     <h2>Link</h2>
     <p>{link.from} → {link.to}</p>
@@ -465,6 +457,7 @@
     overflow: auto;
     overflow-x: hidden;
     scrollbar-gutter: stable;
+    height: 100%;
     min-height: 0;
     min-width: 0;
     border-left: 1px solid #354052;

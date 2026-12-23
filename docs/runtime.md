@@ -24,6 +24,7 @@ document.body.appendChild(app.canvas);
 
 const effect = new ParticleEffect({
   texture: Texture.WHITE,
+  frames: { circle: Texture.WHITE },
   config: getPreset("fountain"),
   autoUpdate: true,
 });
@@ -53,7 +54,7 @@ Positive Y points down. Angle `0` points right. Angle `-90` points up. Angles ar
 
 ## Events
 
-Birth, death, interval, lifetime, and trigger links can spawn another emitter. See [json.md](json.md).
+Birth, death, interval, lifetime, and trigger links can spawn another emitter. Interval events fire from each live source particle. See [json.md](json.md).
 
 ## Texture frames
 

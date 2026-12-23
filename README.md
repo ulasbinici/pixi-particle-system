@@ -38,6 +38,7 @@ import { ParticleEffect, getPreset } from "@pixi-fx/particles";
 
 const effect = new ParticleEffect({
   texture,
+  frames: { circle: texture },
   config: getPreset("fountain"),
   autoUpdate: true,
 });
@@ -48,11 +49,11 @@ The host supplies the PixiJS `Texture`. See [docs/runtime.md](docs/runtime.md), 
 
 ## Playground
 
-Open the playground to edit effect JSON on the left and play it on the right. Pick a preset, then click the stage to move the emitter. Firework chains a rocket death into a burst. Sparks and Coins use atlas frames. Pause, Restart, and Run are on the toolbar. Use this app to test runtime configs the way a game would.
+Open the playground to edit effect JSON on the left and play it on the right. Pick a preset, then click the stage to move the emitter. Firework chains a rocket death into a burst. Lagoon, Rose, and Aurora are looping firework shows with a rocket trail, petals, heart, embers, and twinkles. Sparks and Coins use atlas frames. Pause, Restart, and Run are on the toolbar. Use this app to test runtime configs the way a game would.
 
 ## Editor
 
-Open the editor to build a graph, preview it in a floating window or docked around the canvas, and export editor or runtime JSON. Connect emitters from an event port: birth, death, interval, lifetime, or trigger. Upload a local image or sprite sheet when a texture behavior needs custom frames.
+Open the editor to build a graph, preview it in a floating window or docked around the canvas, and export editor or runtime JSON. Connect emitters from an event port: birth, death, interval, lifetime, or trigger. Upload a local image, sprite sheet, or TexturePacker Pixi atlas JSON with its image when a texture behavior needs custom frames.
 
 ## Git
 

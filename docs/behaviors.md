@@ -65,7 +65,7 @@ const effect = new ParticleEffect({
 });
 ```
 
-Every frame must share `texture.source`. A particle with an empty `frame` draws the default `texture`.
+Every frame must share `texture.source`. A particle with an empty `frame` draws the default `texture`. The default emitter and the built-in presets that use the circle frame list `{ "type": "texture", "frame": "circle" }`.
 
 | Type | Fields |
 | --- | --- |

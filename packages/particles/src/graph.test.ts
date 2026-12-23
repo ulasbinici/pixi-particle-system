@@ -65,6 +65,39 @@ describe("graph validation", () => {
 
   it("accepts the firework preset", () => {
     expect(() => checkEffect(getPreset("firework"))).not.toThrow();
+    expect(() => checkEffect(getPreset("lagoon"))).not.toThrow();
+    expect(() => checkEffect(getPreset("rose"))).not.toThrow();
+    expect(() => checkEffect(getPreset("aurora"))).not.toThrow();
+  });
+
+  it("spawns interval children at the source particle", () => {
+    const player = new ParticleGraph({
+      version: 1,
+      name: "Trail",
+      nodes: [
+        {
+          id: "root",
+          emitter: spark(4, {
+            lifetime: { min: 0.5, max: 0.5 },
+            behaviors: [
+              { type: "spawnPoint" },
+              { type: "speed", min: 100, max: 100, angle: 0, spread: 0 },
+            ],
+          }),
+        },
+        {
+          id: "child",
+          emitter: spark(5, { burst: 0, emitterLifetime: -1 }),
+        },
+      ],
+      links: [{ from: "root", to: "child", event: "interval", interval: 0.1, count: 1 }],
+    });
+    player.update(0.01);
+    player.update(0.05);
+    player.update(0.06);
+    const child = player.nodes.get("child")?.particles.find((particle) => particle.alive);
+    expect(child).toBeTruthy();
+    expect(child?.x).toBeCloseTo(5);
   });
 });
 
@@ -95,7 +128,9 @@ describe("graph playback", () => {
     const interval = new ParticleGraph(
       graph([{ from: "root", to: "child", event: "interval", interval: 0.25, count: 1 }]),
     );
-    interval.update(0.26);
+    interval.update(0.01);
+    expect(interval.nodes.get("child")?.liveCount).toBe(0);
+    interval.update(0.25);
     expect(interval.nodes.get("child")?.liveCount).toBe(1);
 
     const triggered = new ParticleGraph(
@@ -151,6 +186,17 @@ describe("graph playback", () => {
     expect(child).toBeTruthy();
     expect(child?.x).toBeGreaterThan(10);
     expect(child?.vx).toBeGreaterThan(90);
+  });
+
+  it("plays the lagoon firework graph", () => {
+    const player = new ParticleGraph(getPreset("lagoon"));
+    player.update(0.02);
+    expect(player.nodes.get("source")?.liveCount).toBe(1);
+    player.update(0.04);
+    expect(player.nodes.get("trail")?.liveCount).toBeGreaterThan(0);
+    player.update(1.4);
+    expect(player.nodes.get("petals")?.liveCount).toBe(60);
+    expect(player.nodes.get("heart")?.liveCount).toBe(35);
   });
 
   it("keeps single-emitter playback working", () => {

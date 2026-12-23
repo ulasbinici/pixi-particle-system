@@ -21,6 +21,7 @@ A document may describe one emitter or a graph of emitters connected by events.
       { "type": "spawnRect", "width": 12, "height": 4 },
       { "type": "speed", "min": 220, "max": 320, "angle": -90, "spread": 28 },
       { "type": "acceleration", "x": 0, "y": 420 },
+      { "type": "texture", "frame": "circle" },
       {
         "type": "color",
         "stops": [
@@ -72,12 +73,12 @@ Nodes with no incoming links are roots and emit on their own rate and burst. Oth
 | `delay` | Seconds to wait before spawning. Default `0`. |
 | `count` | Particles spawned on the target. Default `1`. |
 | `probability` | Chance from `0` to `1`. Default `1`. |
-| `interval` | Seconds between `interval` events. |
+| `interval` | Seconds between `interval` events on each live source particle. |
 | `at` | Normalized lifetime for a `lifetime` event. Default `1`. |
 | `trigger` | Optional name matched by `effect.trigger(name)`. |
 | `inherit` | Optional `velocity`, `color`, `scale`, and `rotation`. |
 
-Child particles spawn at the source particle position. `inherit.velocity` adds that fraction of the parent velocity.
+Child particles spawn at the source particle position. Interval events fire from each live source particle as that particle ages, so a rocket can leave a trail. `inherit.velocity` adds that fraction of the parent velocity.
 
 Graphs cannot contain cycles. Every node must be reachable from a root.
 

@@ -34,6 +34,8 @@ describe("editor layout prefs", () => {
       previewOpen: false,
       previewPlace: "right",
       previewSize: 420,
+      assetsCollapsed: false,
+      assetsHeight: 260,
       float: { left: 40, top: 90, width: 500, height: 360, collapsed: true },
     });
     expect(saved).toMatchObject({
@@ -42,6 +44,8 @@ describe("editor layout prefs", () => {
       previewOpen: false,
       previewPlace: "right",
       previewSize: 420,
+      assetsCollapsed: false,
+      assetsHeight: 260,
     });
     expect(normalizeLayoutPrefs({ previewPlace: "center" }).previewPlace).toBe("float");
   });

@@ -1,6 +1,12 @@
-import type { EditorAssets, EditorAtlasFrame, EditorDocument } from "./types";
+import type {
+  EditorAssetSource,
+  EditorAssets,
+  EditorAtlasFrame,
+  EditorDocument,
+} from "./types";
 
 export const BUILTIN_FRAME_SIZE = 32;
+export const BUILTIN_ASSET_ID = "builtin";
 
 export const BUILTIN_FRAMES: EditorAtlasFrame[] = [
   { name: "circle", x: 0, y: 0, width: 32, height: 32 },
@@ -11,12 +17,45 @@ export const BUILTIN_FRAMES: EditorAtlasFrame[] = [
   { name: "coin1", x: 160, y: 0, width: 32, height: 32 },
   { name: "coin2", x: 192, y: 0, width: 32, height: 32 },
   { name: "coin3", x: 224, y: 0, width: 32, height: 32 },
+  { name: "shine", x: 256, y: 0, width: 32, height: 32 },
 ];
 
+function cloneFrames(frames: EditorAtlasFrame[]) {
+  return frames.map((frame) => ({
+    name: frame.name,
+    x: frame.x,
+    y: frame.y,
+    width: frame.width,
+    height: frame.height,
+    ...(frame.rotated ? { rotated: true } : {}),
+  }));
+}
+
+export function packedFrameSize(frame: EditorAtlasFrame) {
+  return frame.rotated
+    ? { width: frame.height, height: frame.width }
+    : { width: frame.width, height: frame.height };
+}
+
+export function builtinSource(): EditorAssetSource {
+  return {
+    id: BUILTIN_ASSET_ID,
+    name: "Built-in atlas",
+    kind: "sheet",
+    image: null,
+    width: BUILTIN_FRAME_SIZE * BUILTIN_FRAMES.length,
+    height: BUILTIN_FRAME_SIZE,
+    frames: cloneFrames(BUILTIN_FRAMES),
+  };
+}
+
 export function defaultAssets(): EditorAssets {
+  const source = builtinSource();
   return {
     image: null,
-    frames: BUILTIN_FRAMES.map((frame) => ({ ...frame })),
+    frames: cloneFrames(source.frames),
+    sources: [source],
+    activeId: source.id,
   };
 }
 
@@ -25,27 +64,103 @@ export function frameNames(assets: EditorAssets | undefined) {
   return frames.map((frame) => frame.name);
 }
 
+function validFrame(frame: unknown): frame is EditorAtlasFrame {
+  if (!frame || typeof frame !== "object") return false;
+  const item = frame as EditorAtlasFrame;
+  return (
+    typeof item.name === "string" &&
+    Boolean(item.name) &&
+    Number.isFinite(item.x) &&
+    Number.isFinite(item.y) &&
+    Number.isFinite(item.width) &&
+    Number.isFinite(item.height) &&
+    item.width > 0 &&
+    item.height > 0 &&
+    (item.rotated === undefined || typeof item.rotated === "boolean")
+  );
+}
+
+function normalizeFrames(value: unknown, fallback: EditorAtlasFrame[]) {
+  const frames = Array.isArray(value) ? value.filter(validFrame) : [];
+  return frames.length ? cloneFrames(frames) : cloneFrames(fallback);
+}
+
+function normalizeSource(value: unknown, index: number): EditorAssetSource | null {
+  if (!value || typeof value !== "object") return null;
+  const source = value as Partial<EditorAssetSource>;
+  const frames = normalizeFrames(source.frames, []);
+  if (!frames.length) return null;
+  const image = typeof source.image === "string" && source.image ? source.image : null;
+  const width = Number.isFinite(source.width) ? Math.max(1, Number(source.width)) : frames[0].width;
+  const height = Number.isFinite(source.height)
+    ? Math.max(1, Number(source.height))
+    : frames[0].height;
+  return {
+    id: typeof source.id === "string" && source.id ? source.id : `asset-${index + 1}`,
+    name: typeof source.name === "string" && source.name ? source.name : `Asset ${index + 1}`,
+    kind: source.kind === "sheet" || frames.length > 1 ? "sheet" : "image",
+    image,
+    width,
+    height,
+    frames,
+  };
+}
+
+export function activeSource(assets: EditorAssets) {
+  return assets.sources.find((source) => source.id === assets.activeId) ?? assets.sources[0];
+}
+
+export function syncActiveAtlas(assets: EditorAssets) {
+  const source = activeSource(assets) ?? builtinSource();
+  assets.activeId = source.id;
+  assets.image = source.image;
+  assets.frames = source.frames;
+}
+
+export function activateAsset(assets: EditorAssets, id: string) {
+  if (!assets.sources.some((source) => source.id === id)) return;
+  assets.activeId = id;
+  syncActiveAtlas(assets);
+}
+
 export function normalizeAssets(value: unknown): EditorAssets {
   if (!value || typeof value !== "object") return defaultAssets();
-  const assets = value as EditorAssets;
-  const frames = Array.isArray(assets.frames)
-    ? assets.frames.filter(
-        (frame) =>
-          frame &&
-          typeof frame.name === "string" &&
-          frame.name &&
-          Number.isFinite(frame.x) &&
-          Number.isFinite(frame.y) &&
-          Number.isFinite(frame.width) &&
-          Number.isFinite(frame.height) &&
-          frame.width > 0 &&
-          frame.height > 0,
-      )
+  const assets = value as Partial<EditorAssets>;
+  const sources = Array.isArray(assets.sources)
+    ? assets.sources
+        .map((source, index) => normalizeSource(source, index))
+        .filter((source): source is EditorAssetSource => Boolean(source))
     : [];
-  return {
-    image: typeof assets.image === "string" && assets.image ? assets.image : null,
-    frames: frames.length ? frames : defaultAssets().frames,
+  if (!sources.length) {
+    const frames = normalizeFrames(assets.frames, defaultAssets().frames);
+    const image = typeof assets.image === "string" && assets.image ? assets.image : null;
+    if (!image && frames.every((frame, index) => frame.name === BUILTIN_FRAMES[index]?.name)) {
+      return defaultAssets();
+    }
+    sources.push({
+      id: image ? "uploaded" : BUILTIN_ASSET_ID,
+      name: image ? "Uploaded atlas" : "Built-in atlas",
+      kind: frames.length > 1 ? "sheet" : "image",
+      image,
+      width: Math.max(...frames.map((frame) => frame.x + frame.width)),
+      height: Math.max(...frames.map((frame) => frame.y + frame.height)),
+      frames,
+    });
+  }
+  if (!sources.some((source) => source.id === BUILTIN_ASSET_ID) && !sources.some((s) => !s.image)) {
+    sources.unshift(builtinSource());
+  }
+  const next: EditorAssets = {
+    image: null,
+    frames: [],
+    sources,
+    activeId:
+      typeof assets.activeId === "string" && sources.some((source) => source.id === assets.activeId)
+        ? assets.activeId
+        : (sources.find((source) => source.image)?.id ?? sources[0].id),
   };
+  syncActiveAtlas(next);
+  return next;
 }
 
 export function sliceGrid(
@@ -71,6 +186,182 @@ export function sliceGrid(
     }
   }
   return frames;
+}
+
+export function sliceSource(source: EditorAssetSource, columns: number, rows: number) {
+  source.frames = sliceGrid(source.width, source.height, columns, rows);
+  source.kind = source.frames.length > 1 ? "sheet" : "image";
+}
+
+export function nextAssetId(assets: EditorAssets) {
+  let index = assets.sources.length + 1;
+  while (assets.sources.some((source) => source.id === `asset-${index}`)) index += 1;
+  return `asset-${index}`;
+}
+
+export function uniqueAssetName(assets: EditorAssets, name: string) {
+  const base = name.trim() || "image";
+  if (!assets.sources.some((source) => source.name === base)) return base;
+  let index = 2;
+  while (assets.sources.some((source) => source.name === `${base} ${index}`)) index += 1;
+  return `${base} ${index}`;
+}
+
+export type PixiAtlas = {
+  image: string | null;
+  width: number | null;
+  height: number | null;
+  frames: EditorAtlasFrame[];
+};
+
+function fileName(path: string) {
+  const clean = path.split("?")[0]?.replace(/\\/g, "/") ?? path;
+  return clean.slice(clean.lastIndexOf("/") + 1);
+}
+
+function atlasFrameName(name: string) {
+  return name.replace(/\.(png|jpe?g|webp|gif|bmp)$/i, "") || name;
+}
+
+function readAtlasRect(value: unknown) {
+  if (!value || typeof value !== "object") return null;
+  const rect = value as { x?: unknown; y?: unknown; w?: unknown; h?: unknown };
+  const x = Number(rect.x);
+  const y = Number(rect.y);
+  const width = Number(rect.w);
+  const height = Number(rect.h);
+  if (![x, y, width, height].every(Number.isFinite) || width <= 0 || height <= 0) return null;
+  return { x, y, width, height };
+}
+
+function readAtlasFrame(name: string, value: unknown): EditorAtlasFrame | null {
+  if (!name || !value || typeof value !== "object") return null;
+  const item = value as { frame?: unknown; rotated?: unknown };
+  const rect = readAtlasRect(item.frame);
+  if (!rect) return null;
+  return {
+    name: atlasFrameName(name),
+    ...rect,
+    ...(item.rotated === true ? { rotated: true } : {}),
+  };
+}
+
+export function parsePixiAtlas(value: unknown): PixiAtlas | null {
+  if (!value || typeof value !== "object") return null;
+  const data = value as {
+    kind?: unknown;
+    frames?: unknown;
+    meta?: { image?: unknown; size?: { w?: unknown; h?: unknown } };
+  };
+  if (data.kind === "particle-editor") return null;
+  const frames: EditorAtlasFrame[] = [];
+  if (Array.isArray(data.frames)) {
+    for (const item of data.frames) {
+      if (!item || typeof item !== "object") continue;
+      const filename =
+        typeof (item as { filename?: unknown }).filename === "string"
+          ? (item as { filename: string }).filename
+          : typeof (item as { name?: unknown }).name === "string"
+            ? (item as { name: string }).name
+            : "";
+      const frame = readAtlasFrame(filename, item);
+      if (frame) frames.push(frame);
+    }
+  } else if (data.frames && typeof data.frames === "object") {
+    for (const [name, item] of Object.entries(data.frames as Record<string, unknown>)) {
+      const frame = readAtlasFrame(name, item);
+      if (frame) frames.push(frame);
+    }
+  }
+  if (!frames.length) return null;
+  const width = Number(data.meta?.size?.w);
+  const height = Number(data.meta?.size?.h);
+  return {
+    image: typeof data.meta?.image === "string" ? fileName(data.meta.image) : null,
+    width: Number.isFinite(width) && width > 0 ? width : null,
+    height: Number.isFinite(height) && height > 0 ? height : null,
+    frames,
+  };
+}
+
+async function readAtlasFile(file: File) {
+  try {
+    return parsePixiAtlas(JSON.parse(await file.text()));
+  } catch {
+    return null;
+  }
+}
+
+async function addImageSource(
+  assets: EditorAssets,
+  file: File,
+  atlas?: PixiAtlas | null,
+) {
+  const image = await readImageFile(file);
+  const size = await imageSize(image);
+  const name = uniqueAssetName(assets, file.name.replace(/\.[^.]+$/, "") || "image");
+  const frames = atlas?.frames.length
+    ? cloneFrames(atlas.frames)
+    : [
+        {
+          name,
+          x: 0,
+          y: 0,
+          width: size.width,
+          height: size.height,
+        },
+      ];
+  const source: EditorAssetSource = {
+    id: nextAssetId(assets),
+    name,
+    kind: frames.length > 1 ? "sheet" : "image",
+    image,
+    width: size.width,
+    height: size.height,
+    frames,
+  };
+  assets.sources.push(source);
+  return source.id;
+}
+
+export async function importAssetFiles(assets: EditorAssets, files: File[]) {
+  const images = files.filter(isImageFile);
+  const jsonFiles = files.filter(isAtlasJsonFile);
+  const imported: string[] = [];
+  const used = new Set<File>();
+  const atlases: PixiAtlas[] = [];
+
+  for (const file of jsonFiles) {
+    const atlas = await readAtlasFile(file);
+    if (atlas) atlases.push(atlas);
+  }
+
+  for (const atlas of atlases) {
+    const unused = images.filter((file) => !used.has(file));
+    const named = atlas.image
+      ? unused.find((file) => fileName(file.name).toLowerCase() === atlas.image?.toLowerCase())
+      : undefined;
+    const match = named ?? (atlases.length === 1 && unused.length === 1 ? unused[0] : undefined);
+    if (!match) continue;
+    used.add(match);
+    imported.push(await addImageSource(assets, match, atlas));
+  }
+
+  for (const file of images) {
+    if (used.has(file)) continue;
+    imported.push(await addImageSource(assets, file));
+  }
+
+  if (imported.length) activateAsset(assets, imported[imported.length - 1]);
+  return imported;
+}
+
+export function resetAssets(assets: EditorAssets) {
+  const next = defaultAssets();
+  assets.image = next.image;
+  assets.frames = next.frames;
+  assets.sources = next.sources;
+  assets.activeId = next.activeId;
 }
 
 export function syncBehaviorFrames(document: EditorDocument) {
@@ -120,4 +411,22 @@ export function imageSize(src: string) {
     image.onerror = () => reject(new Error("Could not load image"));
     image.src = src;
   });
+}
+
+export function isImageFile(file: File) {
+  return file.type.startsWith("image/") || /\.(png|jpe?g|webp|gif|bmp)$/i.test(file.name);
+}
+
+export function isAtlasJsonFile(file: File) {
+  return file.type === "application/json" || file.name.toLowerCase().endsWith(".json");
+}
+
+export function imageFilesFromDrop(event: DragEvent) {
+  return [...(event.dataTransfer?.files ?? [])].filter(isImageFile);
+}
+
+export function assetFilesFromDrop(event: DragEvent) {
+  return [...(event.dataTransfer?.files ?? [])].filter(
+    (file) => isImageFile(file) || isAtlasJsonFile(file),
+  );
 }

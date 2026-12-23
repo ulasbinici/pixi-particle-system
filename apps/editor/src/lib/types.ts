@@ -13,11 +13,26 @@ export type EditorAtlasFrame = {
   y: number;
   width: number;
   height: number;
+  rotated?: boolean;
+};
+
+export type EditorAssetKind = "image" | "sheet";
+
+export type EditorAssetSource = {
+  id: string;
+  name: string;
+  kind: EditorAssetKind;
+  image: string | null;
+  width: number;
+  height: number;
+  frames: EditorAtlasFrame[];
 };
 
 export type EditorAssets = {
   image: string | null;
   frames: EditorAtlasFrame[];
+  sources: EditorAssetSource[];
+  activeId: string;
 };
 
 export type EditorDocument = {

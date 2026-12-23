@@ -18,6 +18,7 @@
   } from "@lucide/svelte";
   import { getPreset, presets, type EventKind, type PresetName } from "@pixi-fx/particles";
   import type { Connection, Edge, Node } from "@xyflow/svelte";
+  import AssetPanel from "./AssetPanel.svelte";
   import FloatWindow from "./FloatWindow.svelte";
   import GraphCanvas from "./GraphCanvas.svelte";
   import Inspector from "./Inspector.svelte";
@@ -40,7 +41,12 @@
     toRuntimeEffect,
   } from "./document";
   import { edgesFromDocument, nodesFromDocument, type EmitterNodeData } from "./flow";
-  import { normalizeAssets } from "./assets";
+  import {
+    assetFilesFromDrop,
+    importAssetFiles,
+    normalizeAssets,
+    syncBehaviorFrames,
+  } from "./assets";
   import { readSpawn, spawnBehavior, writeSpawn, type SpawnShape } from "./spawnShape";
   import {
     loadLayoutPrefs,
@@ -59,6 +65,8 @@
 
   const INSPECTOR_MIN = 320;
   const INSPECTOR_MAX = 800;
+  const ASSETS_MIN = 140;
+  const ASSETS_MAX = 480;
   const savedLayout = loadLayoutPrefs();
 
   let document = $state<EditorDocument>(createEmptyDocument());
@@ -88,6 +96,12 @@
       : clampInspectorWidth(savedLayout.inspectorWidth),
   );
   let previewSize = $state(savedLayout.previewSize);
+  let assetsCollapsed = $state(savedLayout.assetsCollapsed);
+  let assetsHeight = $state(
+    typeof window === "undefined"
+      ? savedLayout.assetsHeight
+      : clampAssetsHeight(savedLayout.assetsHeight),
+  );
   let floatLeft = $state(savedLayout.float.left);
   let floatTop = $state(savedLayout.float.top);
   let floatWidth = $state(savedLayout.float.width);
@@ -208,6 +222,8 @@
       previewOpen,
       previewPlace,
       previewSize,
+      assetsCollapsed,
+      assetsHeight,
       float: {
         left: floatLeft,
         top: floatTop,
@@ -250,6 +266,46 @@
     };
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
+  }
+
+  function clampAssetsHeight(height: number) {
+    const max = Math.min(ASSETS_MAX, Math.max(ASSETS_MIN, window.innerHeight - 220));
+    return Math.max(ASSETS_MIN, Math.min(height, max));
+  }
+
+  function toggleAssets() {
+    assetsCollapsed = !assetsCollapsed;
+    persistLayout();
+    fitKey += 1;
+  }
+
+  function startAssetsResize(event: PointerEvent) {
+    if (event.button !== 0 || assetsCollapsed) return;
+    event.preventDefault();
+    const startY = event.clientY;
+    const startHeight = assetsHeight;
+    const onMove = (next: PointerEvent) => {
+      assetsHeight = clampAssetsHeight(startHeight + (startY - next.clientY));
+    };
+    const onUp = () => {
+      persistLayout();
+      fitKey += 1;
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  }
+
+  async function importDroppedImages(event: DragEvent) {
+    const files = assetFilesFromDrop(event);
+    if (!files.length) return;
+    event.preventDefault();
+    await importAssetFiles(document.assets, files);
+    syncBehaviorFrames(document);
+    assetsCollapsed = false;
+    persistLayout();
+    changed();
   }
 
   function startInspectorDock(event: PointerEvent) {
@@ -433,12 +489,17 @@
 <svelte:window
   onresize={() => {
     inspectorWidth = clampInspectorWidth(inspectorWidth);
+    assetsHeight = clampAssetsHeight(assetsHeight);
     if (previewPlace !== "float") {
       previewSize = clampPreviewSize(previewSize, previewPlace);
     }
     persistLayout();
   }}
   onkeydown={onEditorKey}
+  ondragover={(event) => {
+    if ([...(event.dataTransfer?.types ?? [])].includes("Files")) event.preventDefault();
+  }}
+  ondrop={(event) => void importDroppedImages(event)}
 />
 
 {#snippet previewBody()}
@@ -797,6 +858,31 @@
       {@render inspector()}
     {/if}
   </div>
+  <div
+    class={["assets-footer", { collapsed: assetsCollapsed }]}
+    style:--assets-height="{assetsHeight}px"
+  >
+    {#if !assetsCollapsed}
+      <button
+        class="assets-resize"
+        type="button"
+        aria-label="Resize assets panel"
+        onpointerdown={startAssetsResize}
+      ></button>
+    {/if}
+    <div class={["assets-pane", { collapsed: assetsCollapsed }]}>
+      <AssetPanel
+        bind:assets={document.assets}
+        embedded
+        collapsed={assetsCollapsed}
+        onToggle={toggleAssets}
+        onChange={() => {
+          syncBehaviorFrames(document);
+          changed();
+        }}
+      />
+    </div>
+  </div>
 </section>
 
 {#if previewOpen && previewPlace === "float"}
@@ -854,8 +940,8 @@
 
 <style>
   .shell {
-    display: grid;
-    grid-template-rows: auto auto minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
     height: 100%;
     background: #10141c;
     color: #e1e8f4;
@@ -905,6 +991,7 @@
 
   .body {
     display: grid;
+    flex: 1;
     grid-template-columns: 1fr var(--inspector-width);
     min-height: 0;
     overflow: hidden;
@@ -986,9 +1073,69 @@
     position: relative;
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
+    height: 100%;
     min-width: 0;
     min-height: 0;
     background: #1b1e25;
+  }
+
+  .assets-footer {
+    position: relative;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    flex: 0 0 auto;
+    min-width: 0;
+    background: #1b1e25;
+    border-top: 1px solid #354052;
+  }
+
+  .assets-footer.collapsed {
+    grid-template-rows: 32px;
+  }
+
+  .assets-pane {
+    height: var(--assets-height);
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .assets-pane.collapsed {
+    height: 32px;
+  }
+
+  .assets-pane :global(.assets) {
+    height: 100%;
+  }
+
+  .assets-resize {
+    position: absolute;
+    top: -4px;
+    left: 0;
+    z-index: 4;
+    width: 100%;
+    height: 9px;
+    min-height: 9px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    cursor: ns-resize;
+  }
+
+  .assets-resize::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 3px;
+    width: 30px;
+    height: 3px;
+    margin-left: -15px;
+    border-radius: 99px;
+    background: #586276;
+  }
+
+  .assets-resize:hover::after {
+    background: #65e6c1;
   }
 
   .preview-dock {

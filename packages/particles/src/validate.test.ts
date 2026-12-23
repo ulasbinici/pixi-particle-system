@@ -11,6 +11,10 @@ ensureBuiltinBehaviors();
 describe("effect validation", () => {
   it("accepts the default effect", () => {
     expect(() => checkEffect(defaultEffect)).not.toThrow();
+    expect(defaultEffect.emitter.behaviors).toContainEqual({
+      type: "texture",
+      frame: "circle",
+    });
   });
 
   it("rejects a duplicate spawn behavior", () => {
@@ -232,5 +236,8 @@ describe("emitter playback", () => {
     expect(() => checkEffect(getPreset("sparks"))).not.toThrow();
     expect(() => checkEffect(getPreset("coins"))).not.toThrow();
     expect(() => checkEffect(getPreset("firework"))).not.toThrow();
+    expect(() => checkEffect(getPreset("lagoon"))).not.toThrow();
+    expect(() => checkEffect(getPreset("rose"))).not.toThrow();
+    expect(() => checkEffect(getPreset("aurora"))).not.toThrow();
   });
 });

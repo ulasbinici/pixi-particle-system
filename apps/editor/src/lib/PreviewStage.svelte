@@ -2,10 +2,10 @@
   import { Maximize2, ZoomIn, ZoomOut } from "@lucide/svelte";
   import { Application, Graphics, Rectangle, Texture } from "pixi.js";
   import { ParticleEffect, type EffectConfig } from "@pixi-fx/particles";
-  import { BUILTIN_FRAME_SIZE, defaultAssets } from "./assets";
+  import { BUILTIN_FRAME_SIZE, defaultAssets, packedFrameSize } from "./assets";
   import SpawnGizmo from "./SpawnGizmo.svelte";
   import type { SpawnShape } from "./spawnShape";
-  import type { EditorAssets } from "./types";
+  import type { EditorAssets, EditorAtlasFrame } from "./types";
 
   let {
     config,
@@ -49,6 +49,15 @@
     return new Texture({
       source,
       frame: new Rectangle(index * BUILTIN_FRAME_SIZE, 0, BUILTIN_FRAME_SIZE, BUILTIN_FRAME_SIZE),
+    });
+  }
+
+  function textureFromFrame(source: Texture["source"], frame: EditorAtlasFrame) {
+    const packed = packedFrameSize(frame);
+    return new Texture({
+      source,
+      frame: new Rectangle(frame.x, frame.y, packed.width, packed.height),
+      rotate: frame.rotated ? 2 : 0,
     });
   }
 
@@ -106,10 +115,7 @@
         if (!alive) return;
         atlas = Texture.from(image);
         for (const frame of nextAssets.frames) {
-          const texture = new Texture({
-            source: atlas.source,
-            frame: new Rectangle(frame.x, frame.y, frame.width, frame.height),
-          });
+          const texture = textureFromFrame(atlas.source, frame);
           frames[frame.name] = texture;
           owned.push(texture);
         }
@@ -130,10 +136,16 @@
           .ellipse(208, 16, 4, 14)
           .fill(0xffd56a)
           .ellipse(240, 16, 8, 14)
-          .fill(0xffe7a3);
+          .fill(0xffe7a3)
+          .circle(272, 16, 15)
+          .fill({ color: 0xffffff, alpha: 0.18 })
+          .circle(272, 16, 10)
+          .fill({ color: 0xffffff, alpha: 0.4 })
+          .circle(272, 16, 5)
+          .fill({ color: 0xffffff, alpha: 1 });
         atlas = app.renderer.generateTexture({
           target: brush,
-          frame: new Rectangle(0, 0, BUILTIN_FRAME_SIZE * 8, BUILTIN_FRAME_SIZE),
+          frame: new Rectangle(0, 0, BUILTIN_FRAME_SIZE * 9, BUILTIN_FRAME_SIZE),
           resolution: 1,
         });
         brush.destroy();
@@ -146,6 +158,7 @@
           coin1: sliceBuiltin(atlas.source, 5),
           coin2: sliceBuiltin(atlas.source, 6),
           coin3: sliceBuiltin(atlas.source, 7),
+          shine: sliceBuiltin(atlas.source, 8),
         };
         owned = Object.values(frames);
       }

@@ -31,8 +31,10 @@
     let atlas: Texture | undefined;
     let alive = true;
     let observer: ResizeObserver | undefined;
-    const once = /explosion|firework/i.test(config.name ?? "");
-    const snow = /snow/i.test(config.name ?? "");
+    const name = config.name ?? "";
+    const once = /explosion/i.test(name) || /^firework$/i.test(name);
+    const snow = /snow/i.test(name);
+    const fireworkShow = /^(lagoon|rose|aurora|firework)$/i.test(name);
 
     const tick = () => {
       if (!alive || !effect) return;
@@ -71,10 +73,16 @@
         .ellipse(208, 16, 4, 14)
         .fill(0xffd56a)
         .ellipse(240, 16, 8, 14)
-        .fill(0xffe7a3);
+        .fill(0xffe7a3)
+        .circle(272, 16, 15)
+        .fill({ color: 0xffffff, alpha: 0.18 })
+        .circle(272, 16, 10)
+        .fill({ color: 0xffffff, alpha: 0.4 })
+        .circle(272, 16, 5)
+        .fill({ color: 0xffffff, alpha: 1 });
       atlas = app.renderer.generateTexture({
         target: brush,
-        frame: new Rectangle(0, 0, FRAME * 8, FRAME),
+        frame: new Rectangle(0, 0, FRAME * 9, FRAME),
         resolution: 1,
       });
       brush.destroy();
@@ -88,14 +96,14 @@
         coin1: slice(atlas.source, 5),
         coin2: slice(atlas.source, 6),
         coin3: slice(atlas.source, 7),
+        shine: slice(atlas.source, 8),
       };
 
       const place = () => {
         if (!effect) return;
-        const burst = once;
         effect.view.position.set(
           app.screen.width / 2,
-          snow ? 24 : burst ? app.screen.height * (/firework/i.test(config.name ?? "") ? 0.78 : 0.5) : app.screen.height * 0.72,
+          snow ? 24 : fireworkShow ? app.screen.height * 0.78 : once ? app.screen.height * 0.5 : app.screen.height * 0.72,
         );
       };
 

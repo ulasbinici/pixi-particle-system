@@ -12,6 +12,7 @@ export const defaultEmitter: EmitterConfig = {
     { type: "speed", min: 80, max: 160, angle: -90, spread: 40 },
     { type: "acceleration", x: 0, y: 120 },
     { type: "rotation", startMin: 0, startMax: 360, speedMin: -90, speedMax: 90 },
+    { type: "texture", frame: "circle" },
     {
       type: "color",
       stops: [
