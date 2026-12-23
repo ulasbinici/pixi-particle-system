@@ -324,6 +324,73 @@ async function addImageSource(
   return source.id;
 }
 
+function isVfxPack(name: string | null | undefined) {
+  return name === "particle-vfx-0.png" || name === "particle-vfx-1.png";
+}
+
+async function decodeFile(file: File) {
+  const image = new Image();
+  image.src = await readImageFile(file);
+  await image.decode();
+  return image;
+}
+
+async function stitchVfxPacks(
+  packs: { file: File; atlas: PixiAtlas }[],
+): Promise<{ file: File; atlas: PixiAtlas }> {
+  const ordered = [...packs].sort((left, right) =>
+    (left.atlas.image ?? left.file.name).localeCompare(right.atlas.image ?? right.file.name),
+  );
+  const images = await Promise.all(ordered.map((pack) => decodeFile(pack.file)));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(...images.map((image) => image.naturalWidth));
+  canvas.height = images.reduce((sum, image) => sum + image.naturalHeight, 0);
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Could not stitch the particle VFX atlas");
+  const frames: EditorAtlasFrame[] = [];
+  let offsetY = 0;
+  for (let index = 0; index < ordered.length; index += 1) {
+    const image = images[index];
+    context.drawImage(image, 0, offsetY);
+    for (const frame of ordered[index].atlas.frames) {
+      frames.push({ ...frame, y: frame.y + offsetY });
+    }
+    offsetY += image.naturalHeight;
+  }
+  const blob = await new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob((next) => {
+      if (next) resolve(next);
+      else reject(new Error("Could not encode the particle VFX atlas"));
+    }, "image/png");
+  });
+  return {
+    file: new File([blob], "particle-vfx.png", { type: "image/png" }),
+    atlas: {
+      image: "particle-vfx.png",
+      width: canvas.width,
+      height: canvas.height,
+      frames,
+    },
+  };
+}
+
+async function loadPublicFile(name: string) {
+  const response = await fetch(`/assets/${name}`);
+  if (!response.ok) throw new Error(`Could not load ${name}`);
+  const blob = await response.blob();
+  return new File([blob], name, { type: blob.type || "application/octet-stream" });
+}
+
+export async function importVfxAtlas(assets: EditorAssets) {
+  const files = await Promise.all([
+    loadPublicFile("particle-vfx-0.png"),
+    loadPublicFile("particle-vfx-0.json"),
+    loadPublicFile("particle-vfx-1.png"),
+    loadPublicFile("particle-vfx-1.json"),
+  ]);
+  return importAssetFiles(assets, files);
+}
+
 export async function importAssetFiles(assets: EditorAssets, files: File[]) {
   const images = files.filter(isImageFile);
   const jsonFiles = files.filter(isAtlasJsonFile);
@@ -336,6 +403,7 @@ export async function importAssetFiles(assets: EditorAssets, files: File[]) {
     if (atlas) atlases.push(atlas);
   }
 
+  const paired: { file: File; atlas: PixiAtlas }[] = [];
   for (const atlas of atlases) {
     const unused = images.filter((file) => !used.has(file));
     const named = atlas.image
@@ -344,7 +412,22 @@ export async function importAssetFiles(assets: EditorAssets, files: File[]) {
     const match = named ?? (atlases.length === 1 && unused.length === 1 ? unused[0] : undefined);
     if (!match) continue;
     used.add(match);
-    imported.push(await addImageSource(assets, match, atlas));
+    paired.push({ file: match, atlas });
+  }
+
+  const vfxPacks = paired.filter((pack) => isVfxPack(pack.atlas.image) || isVfxPack(pack.file.name));
+  const otherPacks = paired.filter((pack) => !vfxPacks.includes(pack));
+  if (vfxPacks.length >= 2) {
+    const stitched = await stitchVfxPacks(vfxPacks);
+    imported.push(await addImageSource(assets, stitched.file, stitched.atlas));
+  } else {
+    for (const pack of vfxPacks) {
+      imported.push(await addImageSource(assets, pack.file, pack.atlas));
+    }
+  }
+
+  for (const pack of otherPacks) {
+    imported.push(await addImageSource(assets, pack.file, pack.atlas));
   }
 
   for (const file of images) {

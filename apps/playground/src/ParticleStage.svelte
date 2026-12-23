@@ -145,7 +145,11 @@
         effect?.destroy();
         try {
           const texture =
-            frames.circle ?? frames.bubble ?? frames.glow ?? Object.values(frames)[0];
+            frames.circle ??
+            frames["glow/glow_00"] ??
+            frames.bubble ??
+            frames.glow ??
+            Object.values(frames)[0];
           if (!texture) throw new Error("Atlas has no frames");
           effect = new ParticleEffect({
             texture,

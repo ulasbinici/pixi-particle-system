@@ -49,7 +49,7 @@ The host supplies the PixiJS `Texture`. See [docs/runtime.md](docs/runtime.md), 
 
 ## Playground
 
-Open the playground to edit effect JSON on the left and play it on the right. Pick a preset, then click the stage to move the emitter. Firework chains a rocket death into a burst. Lagoon, Rose, and Aurora are looping firework shows with a rocket trail, petals, heart, embers, and twinkles. Bubble uses the bundled candy atlas. Rain, Campfire, Flame, Smoke, Gas, and the other weather or fire presets use the bundled fx atlas. Sparks and Coins use atlas frames. Pause, Restart, and Run are on the toolbar. Use this app to test runtime configs the way a game would.
+Open the playground to edit effect JSON on the left and play it on the right. Pick a preset, then click the stage to move the emitter. Firework chains a rocket death into a burst. Lagoon, Rose, and Aurora are looping firework shows with a rocket trail, petals, heart, embers, and twinkles. Built-in presets load the bundled `particle-vfx` multi-pack atlas and use its named frames. Pause, Restart, and Run are on the toolbar. Use this app to test runtime configs the way a game would.
 
 ## Editor
 

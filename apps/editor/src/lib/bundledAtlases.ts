@@ -1,5 +1,5 @@
 import type { Behavior, EffectConfig, PresetName } from "@pixi-fx/particles";
-import { activateAsset, BUILTIN_ASSET_ID, importAssetFiles } from "./assets";
+import { activateAsset, BUILTIN_ASSET_ID, importAssetFiles, importVfxAtlas } from "./assets";
 import type { EditorAssets } from "./types";
 
 const BOUBLE_FRAMES = new Set([
@@ -70,9 +70,10 @@ function namedFrames(config: EffectConfig) {
   return names;
 }
 
-export function bundledAtlasFor(config: EffectConfig): "bouble" | "particles" | "fx" | null {
+export function bundledAtlasFor(config: EffectConfig): "bouble" | "particles" | "fx" | "vfx" | null {
   const names = namedFrames(config);
   for (const name of names) {
+    if (name.includes("/")) return "vfx";
     if (FX_FRAMES.has(name)) return "fx";
     if (BOUBLE_FRAMES.has(name)) return "bouble";
     if (PARTICLE_FRAMES.has(name)) return "particles";
@@ -94,6 +95,15 @@ export async function ensureBundledAtlas(assets: EditorAssets, config: EffectCon
       activateAsset(assets, BUILTIN_ASSET_ID);
     return;
   }
+  if (kind === "vfx") {
+    const existing = assets.sources.find((source) => source.name === "particle-vfx");
+    if (existing) {
+      activateAsset(assets, existing.id);
+      return;
+    }
+    await importVfxAtlas(assets);
+    return;
+  }
   const { image: imageName, json: jsonName } = ATLAS_FILES[kind];
   const existing = assets.sources.find((source) => source.name === imageName.replace(/\.png$/, ""));
   if (existing) {
@@ -108,7 +118,6 @@ export async function ensureBundledAtlas(assets: EditorAssets, config: EffectCon
 }
 
 export function bundledAtlasForPreset(name: PresetName) {
-  if (name === "bubble") return "bouble";
-  if (name === "rain" || name === "campfire") return "fx";
-  return null;
+  void name;
+  return "vfx";
 }

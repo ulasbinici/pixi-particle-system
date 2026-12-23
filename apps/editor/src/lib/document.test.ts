@@ -15,9 +15,9 @@ import {
 
 describe("editor documents", () => {
   it("round-trips a single emitter as runtime JSON", () => {
-    const document = documentFromRuntime(getPreset("fountain"));
+    const document = documentFromRuntime(getPreset("snow"));
     const runtime = toRuntimeEffect(document);
-    expect(runtime).toMatchObject({ version: 1, name: "Fountain" });
+    expect(runtime).toMatchObject({ version: 1, name: "Snow" });
     expect("emitter" in runtime).toBe(true);
   });
 
@@ -26,7 +26,7 @@ describe("editor documents", () => {
     const runtime = toRuntimeEffect(document);
     expect("nodes" in runtime).toBe(true);
     if ("nodes" in runtime) {
-      expect(runtime.nodes).toHaveLength(2);
+      expect(runtime.nodes).toHaveLength(3);
       expect(runtime.links?.[0]?.event).toBe("death");
     }
   });
@@ -105,9 +105,9 @@ describe("editor documents", () => {
   it("adds a preset graph without replacing the current emitters", () => {
     const document = createEmptyDocument();
     const created = addPreset(document, "firework", { x: 80, y: 90 });
-    expect(created).toHaveLength(2);
-    expect(document.effect.nodes).toHaveLength(3);
-    expect(document.effect.links).toHaveLength(1);
+    expect(created).toHaveLength(3);
+    expect(document.effect.nodes).toHaveLength(4);
+    expect(document.effect.links).toHaveLength(2);
     expect(document.effect.links?.[0]).toMatchObject({
       from: created[0],
       to: created[1],

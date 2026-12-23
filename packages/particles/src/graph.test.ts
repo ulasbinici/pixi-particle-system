@@ -73,6 +73,17 @@ describe("graph validation", () => {
     expect(() => checkEffect(getPreset("campfire"))).not.toThrow();
     expect(() => checkEffect(getPreset("smoke"))).not.toThrow();
     expect(() => checkEffect(getPreset("flame"))).not.toThrow();
+    expect(() => checkEffect(getPreset("fountain"))).not.toThrow();
+    expect(() => checkEffect(getPreset("explosion"))).not.toThrow();
+    expect(() => checkEffect(getPreset("coins"))).not.toThrow();
+    expect(() => checkEffect(getPreset("cartoonSmokeBlast"))).not.toThrow();
+    expect(() => checkEffect(getPreset("gas"))).not.toThrow();
+    expect(() => checkEffect(getPreset("bubbleSpray"))).not.toThrow();
+    expect(() => checkEffect(getPreset("bubbleStream"))).not.toThrow();
+    expect(() => checkEffect(getPreset("explosion2"))).not.toThrow();
+    expect(() => checkEffect(getPreset("explosion3"))).not.toThrow();
+    expect(() => checkEffect(getPreset("megamanDeath"))).not.toThrow();
+    expect(() => checkEffect(getPreset("flameUneven"))).not.toThrow();
   });
 
   it("spawns interval children at the source particle", () => {

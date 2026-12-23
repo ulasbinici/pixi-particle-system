@@ -1,7 +1,7 @@
 import { Rectangle, Texture } from "pixi.js";
 import type { Behavior, EffectConfig } from "@pixi-fx/particles";
 
-export type AtlasKind = "builtin" | "bouble" | "particles" | "fx";
+export type AtlasKind = "builtin" | "bouble" | "particles" | "fx" | "vfx";
 
 type AtlasFrame = {
   name: string;
@@ -77,6 +77,7 @@ function namedFrames(config: EffectConfig) {
 export function atlasKindFor(config: EffectConfig): AtlasKind {
   const names = namedFrames(config);
   for (const name of names) {
+    if (name.includes("/")) return "vfx";
     if (FX_FRAMES.has(name)) return "fx";
     if (BOUBLE_FRAMES.has(name)) return "bouble";
     if (PARTICLE_FRAMES.has(name)) return "particles";
@@ -119,35 +120,72 @@ function readFrames(data: unknown): AtlasFrame[] {
   return next;
 }
 
+async function loadImage(src: string) {
+  const image = new Image();
+  image.src = src;
+  await image.decode();
+  return image;
+}
+
+async function loadJson(src: string) {
+  const response = await fetch(src);
+  if (!response.ok) throw new Error(`Could not load ${src}`);
+  return response.json() as Promise<unknown>;
+}
+
+function texturesFromFrames(source: Texture["source"], frames: AtlasFrame[], offsetY = 0) {
+  const map: Record<string, Texture> = {};
+  const owned: Texture[] = [];
+  for (const frame of frames) {
+    const packed = frame.rotated
+      ? { width: frame.height, height: frame.width }
+      : { width: frame.width, height: frame.height };
+    const texture = new Texture({
+      source,
+      frame: new Rectangle(frame.x, frame.y + offsetY, packed.width, packed.height),
+      rotate: frame.rotated ? 2 : 0,
+    });
+    map[frame.name] = texture;
+    owned.push(texture);
+  }
+  return { map, owned };
+}
+
+async function loadVfxAtlas() {
+  const [data0, data1, image0, image1] = await Promise.all([
+    loadJson("/assets/particle-vfx-0.json"),
+    loadJson("/assets/particle-vfx-1.json"),
+    loadImage("/assets/particle-vfx-0.png"),
+    loadImage("/assets/particle-vfx-1.png"),
+  ]);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(image0.naturalWidth, image1.naturalWidth);
+  canvas.height = image0.naturalHeight + image1.naturalHeight;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Could not stitch the particle VFX atlas");
+  context.drawImage(image0, 0, 0);
+  context.drawImage(image1, 0, image0.naturalHeight);
+  const atlas = Texture.from(canvas);
+  const first = texturesFromFrames(atlas.source, readFrames(data0));
+  const second = texturesFromFrames(atlas.source, readFrames(data1), image0.naturalHeight);
+  const frames = { ...first.map, ...second.map };
+  const owned = [...first.owned, ...second.owned];
+  if (!owned.length) throw new Error("Atlas vfx has no frames");
+  return { atlas, frames, owned };
+}
+
 export async function loadNamedAtlas(kind: Exclude<AtlasKind, "builtin">) {
+  if (kind === "vfx") return loadVfxAtlas();
   const base =
     kind === "bouble"
       ? "/assets/bouble-particles"
       : kind === "fx"
         ? "/assets/fx-particles"
         : "/assets/particles";
-  const data = await fetch(`${base}.json`).then((response) => {
-    if (!response.ok) throw new Error(`Could not load ${base}.json`);
-    return response.json() as Promise<unknown>;
-  });
-  const image = new Image();
-  image.src = `${base}.png`;
-  await image.decode();
+  const data = await loadJson(`${base}.json`);
+  const image = await loadImage(`${base}.png`);
   const atlas = Texture.from(image);
-  const frames: Record<string, Texture> = {};
-  const owned: Texture[] = [];
-  for (const frame of readFrames(data)) {
-    const packed = frame.rotated
-      ? { width: frame.height, height: frame.width }
-      : { width: frame.width, height: frame.height };
-    const texture = new Texture({
-      source: atlas.source,
-      frame: new Rectangle(frame.x, frame.y, packed.width, packed.height),
-      rotate: frame.rotated ? 2 : 0,
-    });
-    frames[frame.name] = texture;
-    owned.push(texture);
-  }
-  if (!owned.length) throw new Error(`Atlas ${kind} has no frames`);
-  return { atlas, frames, owned };
+  const sliced = texturesFromFrames(atlas.source, readFrames(data));
+  if (!sliced.owned.length) throw new Error(`Atlas ${kind} has no frames`);
+  return { atlas, frames: sliced.map, owned: sliced.owned };
 }

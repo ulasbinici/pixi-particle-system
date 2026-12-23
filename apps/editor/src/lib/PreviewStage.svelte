@@ -95,74 +95,87 @@
       effect?.view.scale.set(zoom);
     };
 
+    const textureKeyFor = (nextAssets: EditorAssets) => {
+      const first = nextAssets.frames[0]?.name ?? "";
+      const last = nextAssets.frames[nextAssets.frames.length - 1]?.name ?? "";
+      return `${nextAssets.activeId}:${nextAssets.image?.length ?? 0}:${nextAssets.frames.length}:${first}:${last}`;
+    };
+
+    const destroyAtlas = (bundle: { atlas?: Texture; owned: Texture[] }) => {
+      for (const texture of bundle.owned) texture.destroy();
+      bundle.atlas?.destroy(true);
+    };
+
     const clearTextures = () => {
-      for (const texture of owned) texture.destroy();
+      destroyAtlas({ atlas, owned });
       owned = [];
       frames = {};
-      atlas?.destroy(true);
       atlas = undefined;
       textureKey = "";
     };
 
-    const loadTextures = async (nextAssets: EditorAssets) => {
-      const key = `${nextAssets.image ?? "builtin"}:${JSON.stringify(nextAssets.frames)}`;
-      if (key === textureKey && Object.keys(frames).length) return;
-      clearTextures();
+    const createTextures = async (nextAssets: EditorAssets) => {
+      const key = textureKeyFor(nextAssets);
       if (nextAssets.image) {
         const image = new Image();
         image.src = nextAssets.image;
         await image.decode();
-        if (!alive) return;
-        atlas = Texture.from(image);
+        const nextAtlas = Texture.from(image);
+        const nextFrames: Record<string, Texture> = {};
+        const nextOwned: Texture[] = [];
         for (const frame of nextAssets.frames) {
-          const texture = textureFromFrame(atlas.source, frame);
-          frames[frame.name] = texture;
-          owned.push(texture);
+          const texture = textureFromFrame(nextAtlas.source, frame);
+          nextFrames[frame.name] = texture;
+          nextOwned.push(texture);
         }
-      } else {
-        const brush = new Graphics()
-          .circle(16, 16, 14)
-          .fill(0xffffff)
-          .rect(40, 4, 24, 24)
-          .fill(0xffffff)
-          .poly([80, 4, 92, 16, 80, 28, 68, 16])
-          .fill(0xffffff)
-          .star(112, 16, 5, 14, 6)
-          .fill(0xffffff)
-          .ellipse(144, 16, 12, 14)
-          .fill(0xffd56a)
-          .ellipse(176, 16, 8, 14)
-          .fill(0xffd56a)
-          .ellipse(208, 16, 4, 14)
-          .fill(0xffd56a)
-          .ellipse(240, 16, 8, 14)
-          .fill(0xffe7a3)
-          .circle(272, 16, 15)
-          .fill({ color: 0xffffff, alpha: 0.18 })
-          .circle(272, 16, 10)
-          .fill({ color: 0xffffff, alpha: 0.4 })
-          .circle(272, 16, 5)
-          .fill({ color: 0xffffff, alpha: 1 });
-        atlas = app.renderer.generateTexture({
-          target: brush,
-          frame: new Rectangle(0, 0, BUILTIN_FRAME_SIZE * 9, BUILTIN_FRAME_SIZE),
-          resolution: 1,
-        });
-        brush.destroy();
-        frames = {
-          circle: sliceBuiltin(atlas.source, 0),
-          square: sliceBuiltin(atlas.source, 1),
-          diamond: sliceBuiltin(atlas.source, 2),
-          star: sliceBuiltin(atlas.source, 3),
-          coin0: sliceBuiltin(atlas.source, 4),
-          coin1: sliceBuiltin(atlas.source, 5),
-          coin2: sliceBuiltin(atlas.source, 6),
-          coin3: sliceBuiltin(atlas.source, 7),
-          shine: sliceBuiltin(atlas.source, 8),
-        };
-        owned = Object.values(frames);
+        return { key, atlas: nextAtlas, frames: nextFrames, owned: nextOwned };
       }
-      textureKey = key;
+      const brush = new Graphics()
+        .circle(16, 16, 14)
+        .fill(0xffffff)
+        .rect(40, 4, 24, 24)
+        .fill(0xffffff)
+        .poly([80, 4, 92, 16, 80, 28, 68, 16])
+        .fill(0xffffff)
+        .star(112, 16, 5, 14, 6)
+        .fill(0xffffff)
+        .ellipse(144, 16, 12, 14)
+        .fill(0xffd56a)
+        .ellipse(176, 16, 8, 14)
+        .fill(0xffd56a)
+        .ellipse(208, 16, 4, 14)
+        .fill(0xffd56a)
+        .ellipse(240, 16, 8, 14)
+        .fill(0xffe7a3)
+        .circle(272, 16, 15)
+        .fill({ color: 0xffffff, alpha: 0.18 })
+        .circle(272, 16, 10)
+        .fill({ color: 0xffffff, alpha: 0.4 })
+        .circle(272, 16, 5)
+        .fill({ color: 0xffffff, alpha: 1 });
+      const nextAtlas = app.renderer.generateTexture({
+        target: brush,
+        frame: new Rectangle(0, 0, BUILTIN_FRAME_SIZE * 9, BUILTIN_FRAME_SIZE),
+        resolution: 1,
+      });
+      brush.destroy();
+      const nextFrames = {
+        circle: sliceBuiltin(nextAtlas.source, 0),
+        square: sliceBuiltin(nextAtlas.source, 1),
+        diamond: sliceBuiltin(nextAtlas.source, 2),
+        star: sliceBuiltin(nextAtlas.source, 3),
+        coin0: sliceBuiltin(nextAtlas.source, 4),
+        coin1: sliceBuiltin(nextAtlas.source, 5),
+        coin2: sliceBuiltin(nextAtlas.source, 6),
+        coin3: sliceBuiltin(nextAtlas.source, 7),
+        shine: sliceBuiltin(nextAtlas.source, 8),
+      };
+      return {
+        key,
+        atlas: nextAtlas,
+        frames: nextFrames,
+        owned: Object.values(nextFrames),
+      };
     };
 
     const boot = (nextConfig: EffectConfig, nextAssets: EditorAssets) => {
@@ -180,14 +193,14 @@
         });
         app.stage.addChild(effect.view);
         place();
+        onError?.("");
       } catch (error) {
         effect = undefined;
         onError?.(error instanceof Error ? error.message : "Preview failed");
       }
     };
 
-    const syncKey = () =>
-      `${restartKey}:${JSON.stringify(config)}:${assets.image ?? "builtin"}:${JSON.stringify(assets.frames)}`;
+    const syncKey = () => `${restartKey}:${JSON.stringify(config)}:${textureKeyFor(assets)}`;
 
     const refresh = async () => {
       const key = syncKey();
@@ -195,14 +208,34 @@
       syncing = true;
       const token = ++generation;
       const nextConfig = JSON.parse(JSON.stringify(config)) as EffectConfig;
-      const nextAssets = JSON.parse(JSON.stringify(assets)) as EditorAssets;
+      const nextAssets: EditorAssets = {
+        image: assets.image,
+        frames: assets.frames.map((frame) => ({ ...frame })),
+        sources: [],
+        activeId: assets.activeId,
+      };
       try {
         await ready;
         if (!alive || token !== generation) return;
-        await loadTextures(nextAssets);
-        if (!alive || token !== generation) return;
+        if (textureKeyFor(nextAssets) !== textureKey || !Object.keys(frames).length) {
+          const loaded = await createTextures(nextAssets);
+          if (!alive || token !== generation) {
+            destroyAtlas(loaded);
+            return;
+          }
+          effect?.destroy();
+          effect = undefined;
+          clearTextures();
+          atlas = loaded.atlas;
+          frames = loaded.frames;
+          owned = loaded.owned;
+          textureKey = loaded.key;
+        }
         boot(nextConfig, nextAssets);
         lastSync = key;
+      } catch (error) {
+        lastSync = key;
+        onError?.(error instanceof Error ? error.message : "Preview failed");
       } finally {
         syncing = false;
         if (alive && syncKey() !== lastSync) void refresh();
@@ -211,11 +244,17 @@
 
     const tick = () => {
       if (!alive) return;
-      if (syncKey() !== lastSync) void refresh();
-      if (!effect) return;
-      effect.emit = playing;
-      if (playing) effect.update(Math.min(0.05, app.ticker.deltaMS * 0.001));
-      onCount?.(effect.particleCount);
+      try {
+        if (syncKey() !== lastSync) void refresh();
+        if (!effect) return;
+        effect.emit = playing;
+        if (playing) effect.update(Math.min(0.05, app.ticker.deltaMS * 0.001));
+        onCount?.(effect.particleCount);
+      } catch (error) {
+        effect?.destroy();
+        effect = undefined;
+        onError?.(error instanceof Error ? error.message : "Preview failed");
+      }
     };
 
     const start = async () => {

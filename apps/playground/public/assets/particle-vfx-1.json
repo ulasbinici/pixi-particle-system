@@ -1,0 +1,189 @@
+{"frames": {
+
+"bubble_pop/0000":
+{
+	"frame": {"x":129,"y":1080,"w":122,"h":122},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":67,"y":67,"w":122,"h":122},
+	"sourceSize": {"w":256,"h":256}
+},
+"bubble_pop/0001":
+{
+	"frame": {"x":335,"y":830,"w":154,"h":151},
+	"rotated": true,
+	"trimmed": true,
+	"spriteSourceSize": {"x":55,"y":55,"w":154,"h":151},
+	"sourceSize": {"w":256,"h":256}
+},
+"bubble_pop/0002":
+{
+	"frame": {"x":1,"y":401,"w":174,"h":170},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":46,"y":46,"w":174,"h":170},
+	"sourceSize": {"w":256,"h":256}
+},
+"cartoon_smoke/cartoon_smoke_01":
+{
+	"frame": {"x":201,"y":399,"w":194,"h":192},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":30,"y":32,"w":194,"h":192},
+	"sourceSize": {"w":256,"h":256}
+},
+"coin_glint/0001":
+{
+	"frame": {"x":159,"y":894,"w":126,"h":184},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":42,"y":32,"w":126,"h":184},
+	"sourceSize": {"w":256,"h":256}
+},
+"coin_glint/0002":
+{
+	"frame": {"x":1,"y":1028,"w":126,"h":184},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":88,"y":40,"w":126,"h":184},
+	"sourceSize": {"w":256,"h":256}
+},
+"coin_glint/0003":
+{
+	"frame": {"x":253,"y":1097,"w":77,"h":148},
+	"rotated": true,
+	"trimmed": true,
+	"spriteSourceSize": {"x":147,"y":72,"w":77,"h":148},
+	"sourceSize": {"w":256,"h":256}
+},
+"debris/debris_01":
+{
+	"frame": {"x":1,"y":716,"w":152,"h":174},
+	"rotated": true,
+	"trimmed": true,
+	"spriteSourceSize": {"x":41,"y":26,"w":152,"h":174},
+	"sourceSize": {"w":256,"h":256}
+},
+"debris/debris_04":
+{
+	"frame": {"x":397,"y":441,"w":88,"h":176},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":80,"y":50,"w":88,"h":176},
+	"sourceSize": {"w":256,"h":256}
+},
+"fire_wisp/fire_wisp_00":
+{
+	"frame": {"x":401,"y":1,"w":85,"h":227},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":81,"y":12,"w":85,"h":227},
+	"sourceSize": {"w":256,"h":256}
+},
+"gold_coin/0004":
+{
+	"frame": {"x":201,"y":201,"w":198,"h":196},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":29,"y":30,"w":198,"h":196},
+	"sourceSize": {"w":256,"h":256}
+},
+"soap_bubble/soap_bubble_00":
+{
+	"frame": {"x":1,"y":1,"w":198,"h":198},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":29,"y":29,"w":198,"h":198},
+	"sourceSize": {"w":256,"h":256}
+},
+"soap_bubble/soap_bubble_01":
+{
+	"frame": {"x":201,"y":1,"w":198,"h":198},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":29,"y":29,"w":198,"h":198},
+	"sourceSize": {"w":256,"h":256}
+},
+"soap_bubble/soap_bubble_02":
+{
+	"frame": {"x":1,"y":201,"w":198,"h":198},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":29,"y":29,"w":198,"h":198},
+	"sourceSize": {"w":256,"h":256}
+},
+"twinkle/0000":
+{
+	"frame": {"x":403,"y":1097,"w":64,"h":64},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":96,"y":96,"w":64,"h":64},
+	"sourceSize": {"w":256,"h":256}
+},
+"twinkle/0001":
+{
+	"frame": {"x":177,"y":736,"w":156,"h":156},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":50,"y":50,"w":156,"h":156},
+	"sourceSize": {"w":256,"h":256}
+},
+"twinkle/0003":
+{
+	"frame": {"x":1,"y":870,"w":156,"h":156},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":50,"y":50,"w":156,"h":156},
+	"sourceSize": {"w":256,"h":256}
+},
+"water_drop/water_drop_01":
+{
+	"frame": {"x":393,"y":619,"w":94,"h":209},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":81,"y":21,"w":94,"h":209},
+	"sourceSize": {"w":256,"h":256}
+},
+"water_drop/water_drop_02":
+{
+	"frame": {"x":401,"y":230,"w":58,"h":209},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":99,"y":21,"w":58,"h":209},
+	"sourceSize": {"w":256,"h":256}
+},
+"water_splash/water_splash_00":
+{
+	"frame": {"x":1,"y":573,"w":194,"h":141},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":31,"y":58,"w":194,"h":141},
+	"sourceSize": {"w":256,"h":256}
+},
+"water_splash/water_splash_01":
+{
+	"frame": {"x":287,"y":986,"w":194,"h":109},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":31,"y":90,"w":194,"h":109},
+	"sourceSize": {"w":256,"h":256}
+},
+"water_splash/water_splash_03":
+{
+	"frame": {"x":197,"y":593,"w":194,"h":141},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":31,"y":58,"w":194,"h":141},
+	"sourceSize": {"w":256,"h":256}
+}},
+"meta": {
+	"app": "https://www.codeandweb.com/texturepacker",
+	"version": "1.1",
+	"image": "particle-vfx-1.png",
+	"format": "RGBA8888",
+	"size": {"w":488,"h":1213},
+	"scale": "1",
+	"related_multi_packs": [ "particle-vfx-0.json" ],
+	"smartupdate": "$TexturePacker:SmartUpdate:d875931b370e2b63ddc85c1fe33c0c13:c1b533705591d9c610fa68e69feeed7f:0497d38df4b3b88d7e7a3f596fbdd934$"
+}
+}
