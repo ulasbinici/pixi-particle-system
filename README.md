@@ -45,7 +45,12 @@ const effect = new ParticleEffect({
 app.stage.addChild(effect.view);
 ```
 
-The host supplies the PixiJS `Texture`. See [docs/runtime.md](docs/runtime.md), [docs/json.md](docs/json.md), [docs/behaviors.md](docs/behaviors.md), and [docs/editor.md](docs/editor.md).
+The host supplies the PixiJS `Texture`. See [docs/runtime.md](docs/runtime.md), [docs/json.md](docs/json.md), [docs/behaviors.md](docs/behaviors.md), [docs/editor.md](docs/editor.md), and [docs/authoring.md](docs/authoring.md).
+
+## Live apps
+
+- Playground: [https://pixi-particle-playground.vercel.app](https://pixi-particle-playground.vercel.app)
+- Editor: [https://pixi-particle-editor.vercel.app](https://pixi-particle-editor.vercel.app)
 
 ## Playground
 
@@ -61,4 +66,4 @@ Work lands on `dev`. `main` holds published versions. Each approved release is t
 
 ## Status
 
-The runtime can play single emitters and event graphs. The editor app can author those graphs and export JSON.
+The runtime can play single emitters and event graphs. The editor app can author those graphs and export JSON. Hosted playground and editor builds are listed above. The npm package is not published yet.

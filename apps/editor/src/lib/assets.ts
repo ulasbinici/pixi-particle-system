@@ -375,7 +375,7 @@ async function stitchVfxPacks(
 }
 
 async function loadPublicFile(name: string) {
-  const response = await fetch(`/assets/${name}`);
+  const response = await fetch(`${import.meta.env.BASE_URL}assets/${name}`);
   if (!response.ok) throw new Error(`Could not load ${name}`);
   const blob = await response.blob();
   return new File([blob], name, { type: blob.type || "application/octet-stream" });

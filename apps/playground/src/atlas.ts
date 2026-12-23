@@ -3,6 +3,10 @@ import type { Behavior, EffectConfig } from "@pixi-fx/particles";
 
 export type AtlasKind = "builtin" | "bouble" | "particles" | "fx" | "vfx";
 
+function assetUrl(path: string) {
+  return `${import.meta.env.BASE_URL}${path.replace(/^\//, "")}`;
+}
+
 type AtlasFrame = {
   name: string;
   x: number;
@@ -153,10 +157,10 @@ function texturesFromFrames(source: Texture["source"], frames: AtlasFrame[], off
 
 async function loadVfxAtlas() {
   const [data0, data1, image0, image1] = await Promise.all([
-    loadJson("/assets/particle-vfx-0.json"),
-    loadJson("/assets/particle-vfx-1.json"),
-    loadImage("/assets/particle-vfx-0.png"),
-    loadImage("/assets/particle-vfx-1.png"),
+    loadJson(assetUrl("assets/particle-vfx-0.json")),
+    loadJson(assetUrl("assets/particle-vfx-1.json")),
+    loadImage(assetUrl("assets/particle-vfx-0.png")),
+    loadImage(assetUrl("assets/particle-vfx-1.png")),
   ]);
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(image0.naturalWidth, image1.naturalWidth);
@@ -178,10 +182,10 @@ export async function loadNamedAtlas(kind: Exclude<AtlasKind, "builtin">) {
   if (kind === "vfx") return loadVfxAtlas();
   const base =
     kind === "bouble"
-      ? "/assets/bouble-particles"
+      ? assetUrl("assets/bouble-particles")
       : kind === "fx"
-        ? "/assets/fx-particles"
-        : "/assets/particles";
+        ? assetUrl("assets/fx-particles")
+        : assetUrl("assets/particles");
   const data = await loadJson(`${base}.json`);
   const image = await loadImage(`${base}.png`);
   const atlas = Texture.from(image);

@@ -9,7 +9,7 @@ npm install
 npm run dev:editor
 ```
 
-The editor runs at `http://localhost:5174/`. It is a private Vite app under `apps/editor`. Playback of exported configs belongs in the playground.
+The editor runs at `http://localhost:5174/`. It is a private Vite app under `apps/editor`. Playback of exported configs belongs in the playground. See [authoring.md](authoring.md) for the community authoring steps.
 
 ## Documents
 

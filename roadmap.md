@@ -2,9 +2,9 @@
 
 This repository will ship a PixiJS 8 particle system and a visual editor. Runtime applications load a JSON effect. The editor authors that JSON. The playground plays configs through the runtime API.
 
-**Current milestone: v0.7 · Playground and editor hosting**
+**Current milestone: v0.8 · First public release**
 
-**Next milestone: v0.8 · First public release**
+**Next milestone: later work after the first npm publish**
 
 ## Product goals
 
@@ -116,8 +116,10 @@ Completed.
 
 ### v0.7 · Playground and editor hosting
 
+Completed.
+
 - Serve the playground and editor as separate Vercel projects.
-- Publish preview deployments from `dev` and production deployments from `main`.
+- Publish the current production apps from `dev` until `main` holds a tagged release.
 - Add a short authoring guide for community users.
 
 ### v0.8 · First public release

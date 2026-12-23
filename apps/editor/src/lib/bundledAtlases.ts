@@ -111,8 +111,8 @@ export async function ensureBundledAtlas(assets: EditorAssets, config: EffectCon
     return;
   }
   const files = await Promise.all([
-    fileFromUrl(`/assets/${imageName}`, imageName),
-    fileFromUrl(`/assets/${jsonName}`, jsonName),
+    fileFromUrl(`${import.meta.env.BASE_URL}assets/${imageName}`, imageName),
+    fileFromUrl(`${import.meta.env.BASE_URL}assets/${jsonName}`, jsonName),
   ]);
   await importAssetFiles(assets, files);
 }
