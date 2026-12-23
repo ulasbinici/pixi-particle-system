@@ -51,7 +51,7 @@ registerBehavior({
 
 `init` runs when a particle is born. `update` runs after the core motion step. Custom behaviors run at playback time even if the editor does not yet know their fields. The editor metadata lets a later inspector build a form without hard-coding every type.
 
-`listBehaviors()` returns the registered definitions. `getBehaviorEditor(type)` returns one inspector description.
+`listBehaviors()` returns the registered definitions. `getBehaviorEditor(type)` returns one inspector description. Register custom behaviors before the editor loads so the inspector can build their fields.
 
 ## Texture frames
 

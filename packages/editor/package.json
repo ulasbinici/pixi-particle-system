@@ -1,6 +1,6 @@
 {
   "name": "@pixi-fx/particle-editor",
-  "version": "0.1.0",
+  "version": "0.6.0",
   "description": "Svelte editor for PixiJS particle effects",
   "license": "MIT",
   "type": "module",
@@ -28,5 +28,9 @@
     "svelte": "^5.63.0",
     "svelte-check": "^4.8.1",
     "typescript": "^5.9.0"
+  },
+  "dependencies": {
+    "@pixi-fx/particles": "0.5.0",
+    "@xyflow/svelte": "^2.1.0"
   }
 }

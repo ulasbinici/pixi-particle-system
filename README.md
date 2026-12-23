@@ -43,11 +43,11 @@ const effect = new ParticleEffect({
 app.stage.addChild(effect.view);
 ```
 
-The host supplies the PixiJS `Texture`. See [docs/runtime.md](docs/runtime.md), [docs/json.md](docs/json.md), and [docs/behaviors.md](docs/behaviors.md).
+The host supplies the PixiJS `Texture`. See [docs/runtime.md](docs/runtime.md), [docs/json.md](docs/json.md), [docs/behaviors.md](docs/behaviors.md), and [docs/editor.md](docs/editor.md).
 
 ## Playground
 
-Open the playground, pick a preset, then click the stage to move the emitter. Firework chains a rocket death into a burst. Sparks and Coins use atlas frames. Pause and Restart are on the toolbar.
+Open the playground, pick a preset, then click the stage to move the emitter. Firework chains a rocket death into a burst. Sparks and Coins use atlas frames. Pause and Restart are on the toolbar. Switch to the Editor tab to author a graph, preview it, and export JSON.
 
 ## Git
 
@@ -55,4 +55,4 @@ Work lands on `dev`. `main` holds published versions. Each approved release is t
 
 ## Status
 
-The runtime can play single emitters and event graphs. The visual editor comes next.
+The runtime can play single emitters and event graphs. The editor can author those graphs and export JSON.

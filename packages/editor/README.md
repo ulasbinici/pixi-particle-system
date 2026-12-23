@@ -2,4 +2,8 @@
 
 Svelte editor for PixiJS particle effects.
 
-This package currently exposes a placeholder shell. Graph authoring, preview, and JSON export land in v0.5.
+The package authors editor documents and runtime JSON. See [docs/editor.md](../../docs/editor.md) for canvas, inspector, preview, and export steps.
+
+```ts
+import { EditorShell } from "@pixi-fx/particle-editor";
+```

@@ -2,9 +2,9 @@
 
 This repository will ship a PixiJS 8 particle system and a visual editor. Runtime applications load a JSON effect. The editor authors that JSON. Playground hosts both during development.
 
-**Current milestone: v0.6 · Editor package**
+**Current milestone: v0.7 · Playground and editor hosting**
 
-**Next milestone: v0.7 · Playground and editor hosting**
+**Next milestone: v0.8 · First public release**
 
 ## Product goals
 
@@ -104,6 +104,8 @@ Completed.
 
 ### v0.6 · Editor package
 
+Completed.
+
 - Build the Svelte Flow canvas: pan, zoom, select, connect, and delete.
 - Edit emitter settings and the behavior stack in an inspector, including registered custom behaviors.
 - Preview the selected emitter and the full graph with PixiJS.
@@ -139,7 +141,7 @@ Before the first public release, the repository should include:
 - Runtime API notes
 - JSON schema reference
 - Behavior registry and custom behavior notes
-- Editor usage and export steps
+- Editor usage and export steps in [docs/editor.md](docs/editor.md)
 - Playground instructions
 - `CHANGELOG.md`
 - License

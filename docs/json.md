@@ -1,6 +1,6 @@
 # Effect JSON
 
-Runtime documents use version `1`. Layout data belongs in a later editor document and is omitted here.
+Runtime documents use version `1`. Layout data belongs in the editor document and is omitted here. See [editor.md](editor.md).
 
 A document may describe one emitter or a graph of emitters connected by events.
 
