@@ -2,9 +2,9 @@
 
 This repository will ship a PixiJS 8 particle system and a visual editor. Runtime applications load a JSON effect. The editor authors that JSON. Playground hosts both during development.
 
-**Current milestone: v0.4 · Event graph runtime**
+**Current milestone: v0.5 · Event graph runtime**
 
-**Next milestone: v0.5 · Editor package**
+**Next milestone: v0.6 · Editor package**
 
 ## Product goals
 
@@ -27,6 +27,7 @@ This repository will ship a PixiJS 8 particle system and a visual editor. Runtim
 | Physics | Out of scope for the first release. |
 | Legacy configs | No importer for older Pixi particle-emitter JSON. |
 | Textures | The host supplies `Texture` instances. Packages do not fetch URLs. |
+| Behaviors | Built-in and custom behaviors share one registry. JSON stays `{ type, ...fields }`. |
 | Language | Source, comments, UI copy, tests, and documentation are English. |
 | Git | Work lands on `dev`. `main` holds published versions. Each approved release is tagged. |
 | Hosting | Vercel will publish the playground and the editor. Production follows `main`. Preview follows `dev`. |
@@ -81,7 +82,17 @@ Completed.
 - Add playground presets for trail, fountain, explosion, and snow.
 - Cover validation and playback with automated tests.
 
-### v0.4 · Event graph runtime
+### v0.4 · Behavior registry and texture frames
+
+Completed.
+
+- Replace the closed behavior union with a registry and `registerBehavior`.
+- Move the built-in behaviors onto that registry.
+- Add atlas frame, random, ordered, and animated texture behaviors.
+- Store editor metadata on each behavior so a later inspector can build forms.
+- Play Sparks and Coins in the playground from a host-supplied atlas.
+
+### v0.5 · Event graph runtime
 
 - Compile a graph of emitters and event links.
 - Support Birth, Death, Interval, Lifetime, and Trigger.
@@ -89,20 +100,20 @@ Completed.
 - Reject cycles and unreachable nodes during validation.
 - Play a chained effect in the playground.
 
-### v0.5 · Editor package
+### v0.6 · Editor package
 
 - Build the Svelte Flow canvas: pan, zoom, select, connect, and delete.
-- Edit emitter settings and the behavior stack in an inspector.
+- Edit emitter settings and the behavior stack in an inspector, including registered custom behaviors.
 - Preview the selected emitter and the full graph with PixiJS.
 - Import and export editor documents and runtime JSON.
 
-### v0.6 · Playground and editor hosting
+### v0.7 · Playground and editor hosting
 
 - Serve the playground and editor as separate Vercel projects.
 - Publish preview deployments from `dev` and production deployments from `main`.
 - Add a short authoring guide for community users.
 
-### v0.7 · First public release
+### v0.8 · First public release
 
 - Freeze the v1 JSON schema.
 - Publish both packages to npm.
@@ -114,9 +125,8 @@ Completed.
 These stay out of the first release unless a milestone explicitly pulls them in.
 
 - Sprite renderer and Spine particles
-- Path movement, polygonal spawn chains, animated sheets, and random textures
+- Path movement and polygonal spawn chains
 - Physics bodies and Collision events
-- Custom user behaviors
 - npm provenance, changelog automation, and additional examples
 
 ## Documentation checklist
@@ -126,6 +136,7 @@ Before the first public release, the repository should include:
 - Root `README.md` with install, packages, and quick start
 - Runtime API notes
 - JSON schema reference
+- Behavior registry and custom behavior notes
 - Editor usage and export steps
 - Playground instructions
 - `CHANGELOG.md`

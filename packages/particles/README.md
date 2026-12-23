@@ -2,7 +2,7 @@
 
 PixiJS 8 particle runtime.
 
-See [docs/runtime.md](../../docs/runtime.md) and [docs/json.md](../../docs/json.md).
+See [docs/runtime.md](../../docs/runtime.md), [docs/json.md](../../docs/json.md), and [docs/behaviors.md](../../docs/behaviors.md).
 
 ```ts
 import { ParticleEffect, getPreset } from "@pixi-fx/particles";

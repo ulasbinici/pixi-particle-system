@@ -39,11 +39,11 @@ Runtime documents use version `1`. Layout data belongs in a later editor documen
 | `maxParticles` | Live particle cap. Extra births are skipped. |
 | `emitterLifetime` | Seconds to keep emitting. `-1` means unlimited. |
 | `seed` | Integer seed for repeatable playback. |
-| `behaviors` | Spawn, motion, and appearance stack. |
+| `behaviors` | Spawn, motion, texture, and appearance stack. |
 
 ## Behaviors
 
-Use at most one spawn behavior.
+Use at most one spawn behavior and at most one texture behavior. Custom types are valid after `registerBehavior`.
 
 | Type | Fields |
 | --- | --- |
@@ -60,5 +60,9 @@ Use at most one spawn behavior.
 | `scale` | `stops` in pixels, optional `minMultiplier` |
 | `blend` | `normal`, `add`, `multiply`, or `screen` |
 | `texture` | optional `frame` name |
+| `textureRandom` | `frames` |
+| `textureOrdered` | `frames` |
+| `animatedSingle` | `frames`, optional `fps`, optional `loop` |
+| `animatedRandom` | `frames`, optional `fps`, optional `loop` |
 
-Color, alpha, and scale stops must start at time `0` and end at time `1`.
+Color, alpha, and scale stops must start at time `0` and end at time `1`. Animation `fps` defaults to `12`. `loop` defaults to `true`.

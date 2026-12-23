@@ -10,7 +10,7 @@ export type Stop<T> = {
 
 export type BlendMode = "normal" | "add" | "multiply" | "screen";
 
-export type Behavior =
+export type BuiltinBehavior =
   | { type: "spawnPoint" }
   | { type: "spawnRect"; width: number; height: number }
   | { type: "spawnCircle"; radius: number }
@@ -29,7 +29,18 @@ export type Behavior =
   | { type: "alpha"; stops: Stop<number>[] }
   | { type: "scale"; stops: Stop<number>[]; minMultiplier?: number }
   | { type: "blend"; mode: BlendMode }
-  | { type: "texture"; frame?: string };
+  | { type: "texture"; frame?: string }
+  | { type: "textureRandom"; frames: string[] }
+  | { type: "textureOrdered"; frames: string[] }
+  | { type: "animatedSingle"; frames: string[]; fps?: number; loop?: boolean }
+  | { type: "animatedRandom"; frames: string[]; fps?: number; loop?: boolean };
+
+export type CustomBehavior = {
+  type: string;
+  [key: string]: unknown;
+};
+
+export type Behavior = BuiltinBehavior | CustomBehavior;
 
 export type EmitterConfig = {
   lifetime: NumberRange;
@@ -65,4 +76,46 @@ export type ParticleState = {
   tint: number;
   seed: number;
   index: number;
+  frame: string;
+};
+
+export type SpawnContext = {
+  random: () => number;
+  waveIndex: number;
+  waveCount: number;
+};
+
+export type BehaviorGroup = "spawn" | "texture";
+
+export type BehaviorField =
+  | { name: string; kind: "number"; label: string; default?: number }
+  | { name: string; kind: "boolean"; label: string; default?: boolean }
+  | { name: string; kind: "string"; label: string; default?: string }
+  | { name: string; kind: "stringList"; label: string }
+  | { name: string; kind: "select"; label: string; options: string[]; default?: string }
+  | { name: string; kind: "colorStops"; label: string }
+  | { name: string; kind: "numberStops"; label: string };
+
+export type BehaviorEditorMeta = {
+  title: string;
+  category: "spawn" | "motion" | "appearance" | "texture" | "custom";
+  fields: BehaviorField[];
+};
+
+export type BehaviorInstance = {
+  type: string;
+  order: number;
+  blend?: BlendMode;
+  init?: (particle: ParticleState, context: SpawnContext) => void;
+  update?: (particle: ParticleState, delta: number) => void;
+  recycle?: (particle: ParticleState) => void;
+};
+
+export type BehaviorDefinition = {
+  type: string;
+  order: number;
+  group?: BehaviorGroup;
+  editor: BehaviorEditorMeta;
+  validate: (config: Behavior) => void;
+  create: (config: Behavior) => BehaviorInstance;
 };

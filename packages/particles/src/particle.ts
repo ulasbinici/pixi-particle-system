@@ -19,6 +19,7 @@ export function createParticle(): ParticleState {
     tint: 0xffffff,
     seed: 0,
     index: 0,
+    frame: "",
   };
 }
 
@@ -40,4 +41,5 @@ export function resetParticle(particle: ParticleState) {
   particle.tint = 0xffffff;
   particle.seed = 0;
   particle.index = 0;
+  particle.frame = "";
 }

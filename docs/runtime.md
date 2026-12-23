@@ -50,4 +50,8 @@ Positive Y points down. Angle `0` points right. Angle `-90` points up. Angles ar
 
 ## Texture frames
 
-A `texture` behavior may store a frame name for the editor. The runtime currently draws the `Texture` passed by the host. Pass an already sliced atlas frame when a specific region is required.
+Pass `frames` when a texture behavior names atlas regions. All frames must share the default texture source. See [behaviors.md](behaviors.md).
+
+## Custom behaviors
+
+Call `registerBehavior` before creating an effect that uses the new type. See [behaviors.md](behaviors.md).

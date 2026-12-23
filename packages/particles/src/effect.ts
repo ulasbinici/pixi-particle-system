@@ -6,6 +6,7 @@ import { checkEffect, checkEmitter } from "./validate";
 
 export type ParticleEffectOptions = {
   texture: Texture;
+  frames?: Record<string, Texture>;
   config: EffectConfig | EmitterConfig;
   autoUpdate?: boolean;
   emit?: boolean;
@@ -34,7 +35,11 @@ export class ParticleEffect {
     const config = asEmitterConfig(options.config);
     this.emitter = new Emitter(config);
     this.emitter.emit = options.emit ?? true;
-    this.renderer = new ParticleRenderer(options.texture, this.emitter.blend);
+    this.renderer = new ParticleRenderer(
+      options.texture,
+      this.emitter.blend,
+      options.frames,
+    );
     this.view.addChild(this.renderer.view);
     this.view.label = "ParticleEffect";
     this.autoUpdate = options.autoUpdate ?? false;

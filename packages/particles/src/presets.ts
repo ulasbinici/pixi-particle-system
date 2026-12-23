@@ -163,6 +163,85 @@ export const presets = {
       ],
     },
   },
+  sparks: {
+    version: 1,
+    name: "Sparks",
+    emitter: {
+      lifetime: { min: 0.5, max: 0.9 },
+      rate: 40,
+      burst: 0,
+      maxParticles: 280,
+      emitterLifetime: -1,
+      seed: 55,
+      behaviors: [
+        { type: "spawnPoint" },
+        { type: "speed", min: 90, max: 180, angle: -90, spread: 50 },
+        { type: "acceleration", x: 0, y: 160 },
+        { type: "rotation", startMin: 0, startMax: 360, speedMin: -180, speedMax: 180 },
+        { type: "textureRandom", frames: ["circle", "square", "diamond", "star"] },
+        {
+          type: "color",
+          stops: [
+            { time: 0, value: "#fff4c2" },
+            { time: 1, value: "#ff5a3d" },
+          ],
+        },
+        {
+          type: "alpha",
+          stops: [
+            { time: 0, value: 1 },
+            { time: 1, value: 0 },
+          ],
+        },
+        {
+          type: "scale",
+          stops: [
+            { time: 0, value: 16 },
+            { time: 1, value: 4 },
+          ],
+        },
+        { type: "blend", mode: "add" },
+      ],
+    },
+  },
+  coins: {
+    version: 1,
+    name: "Coins",
+    emitter: {
+      lifetime: { min: 0.8, max: 1.2 },
+      rate: 18,
+      burst: 0,
+      maxParticles: 120,
+      emitterLifetime: -1,
+      seed: 66,
+      behaviors: [
+        { type: "spawnRect", width: 40, height: 8 },
+        { type: "speed", min: 40, max: 90, angle: -90, spread: 30 },
+        { type: "acceleration", x: 0, y: 80 },
+        {
+          type: "animatedSingle",
+          frames: ["coin0", "coin1", "coin2", "coin3"],
+          fps: 10,
+          loop: true,
+        },
+        {
+          type: "alpha",
+          stops: [
+            { time: 0, value: 1 },
+            { time: 1, value: 0 },
+          ],
+        },
+        {
+          type: "scale",
+          stops: [
+            { time: 0, value: 22 },
+            { time: 1, value: 18 },
+          ],
+        },
+        { type: "blend", mode: "normal" },
+      ],
+    },
+  },
 } as const satisfies Record<string, EffectConfig>;
 
 export type PresetName = keyof typeof presets;

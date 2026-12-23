@@ -43,11 +43,11 @@ const effect = new ParticleEffect({
 app.stage.addChild(effect.view);
 ```
 
-The host supplies the PixiJS `Texture`. See [docs/runtime.md](docs/runtime.md) and [docs/json.md](docs/json.md).
+The host supplies the PixiJS `Texture`. See [docs/runtime.md](docs/runtime.md), [docs/json.md](docs/json.md), and [docs/behaviors.md](docs/behaviors.md).
 
 ## Playground
 
-Open the playground, pick Trail, Fountain, Explosion, or Snow, then click the stage to move the emitter. Pause and Restart are on the toolbar.
+Open the playground, pick a preset, then click the stage to move the emitter. Sparks and Coins use atlas frames. Pause and Restart are on the toolbar.
 
 ## Git
 
@@ -55,4 +55,4 @@ Work lands on `dev`. `main` holds published versions. Each approved release is t
 
 ## Status
 
-The single-emitter runtime is ready for local testing. Graph playback and the visual editor come next.
+The single-emitter runtime can register custom behaviors and play atlas frames. Graph playback and the visual editor come next.

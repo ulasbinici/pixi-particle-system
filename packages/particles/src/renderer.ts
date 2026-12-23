@@ -10,9 +10,12 @@ export class ParticleRenderer {
   readonly view: ParticleContainer<Particle>;
   private readonly pool: Particle[] = [];
   private readonly texture: Texture;
+  private readonly frames: Record<string, Texture>;
 
-  constructor(texture: Texture, blend: BlendMode) {
+  constructor(texture: Texture, blend: BlendMode, frames: Record<string, Texture> = {}) {
     this.texture = texture;
+    this.frames = frames;
+    this.assertSharedSource();
     this.view = new ParticleContainer<Particle>({
       texture,
       dynamicProperties: {
@@ -20,6 +23,7 @@ export class ParticleRenderer {
         rotation: true,
         vertex: true,
         color: true,
+        uvs: true,
       },
     });
     this.view.blendMode = blend;
@@ -31,15 +35,16 @@ export class ParticleRenderer {
     for (const state of states) {
       if (!state.alive) continue;
       const particle = this.ensure(live);
+      const texture = this.resolve(state.frame);
       const size = Math.max(state.size, 0);
-      particle.texture = this.texture;
+      particle.texture = texture;
       particle.x = state.x;
       particle.y = state.y;
       particle.rotation = state.rotation;
       particle.anchorX = 0.5;
       particle.anchorY = 0.5;
-      particle.scaleX = size / Math.max(1, this.texture.width);
-      particle.scaleY = size / Math.max(1, this.texture.height);
+      particle.scaleX = size / Math.max(1, texture.width);
+      particle.scaleY = size / Math.max(1, texture.height);
       particle.tint = state.tint;
       particle.alpha = state.alpha;
       live += 1;
@@ -50,6 +55,20 @@ export class ParticleRenderer {
   destroy() {
     this.view.destroy();
     this.pool.length = 0;
+  }
+
+  private resolve(frame: string) {
+    if (!frame) return this.texture;
+    const texture = this.frames[frame];
+    if (!texture) throw new Error(`Unknown texture frame: ${frame}`);
+    return texture;
+  }
+
+  private assertSharedSource() {
+    for (const [name, texture] of Object.entries(this.frames)) {
+      if (texture.source !== this.texture.source)
+        throw new Error(`Texture frame "${name}" must share the host texture source`);
+    }
   }
 
   private ensure(index: number) {

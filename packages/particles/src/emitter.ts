@@ -26,10 +26,6 @@ export class Emitter {
     return this.behaviors.blend;
   }
 
-  get frame() {
-    return this.behaviors.frame;
-  }
-
   get liveCount() {
     return this.particles.reduce((count, particle) => count + (particle.alive ? 1 : 0), 0);
   }
@@ -54,6 +50,7 @@ export class Emitter {
       if (!particle.alive) continue;
       particle.age += deltaSeconds;
       if (particle.age >= particle.lifetime) {
+        this.behaviors.recycle(particle);
         resetParticle(particle);
         continue;
       }

@@ -19,7 +19,7 @@
   <header>
     <div>
       <h1>Particle Playground</h1>
-      <p>Click the stage to move the emitter. Explosion retriggers on click.</p>
+      <p>Click the stage to move the emitter. Explosion retriggers on click. Sparks and Coins use atlas frames.</p>
     </div>
     <strong>{count} particles</strong>
   </header>

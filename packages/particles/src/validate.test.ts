@@ -1,17 +1,71 @@
 import { describe, expect, it } from "vitest";
+import { ensureBuiltinBehaviors } from "./behaviors";
 import { defaultEffect } from "./defaults";
 import { Emitter } from "./emitter";
+import { getPreset } from "./presets";
+import { getBehaviorEditor, listBehaviors, registerBehavior } from "./registry";
 import { checkEffect } from "./validate";
+
+ensureBuiltinBehaviors();
 
 describe("effect validation", () => {
   it("accepts the default effect", () => {
     expect(() => checkEffect(defaultEffect)).not.toThrow();
   });
 
-  it("rejects an unknown behavior", () => {
+  it("rejects a duplicate spawn behavior", () => {
     const config = structuredClone(defaultEffect);
     config.emitter.behaviors.push({ type: "spawnPoint" });
     expect(() => checkEffect(config)).toThrow(/Duplicate|spawn/);
+  });
+
+  it("rejects an unknown behavior", () => {
+    const config = structuredClone(defaultEffect);
+    config.emitter.behaviors.push({ type: "wind" });
+    expect(() => checkEffect(config)).toThrow(/Unknown behavior/);
+  });
+
+  it("accepts a registered custom behavior", () => {
+    registerBehavior({
+      type: "wind",
+      order: 15,
+      editor: {
+        title: "Wind",
+        category: "custom",
+        fields: [{ name: "x", kind: "number", label: "X", default: 0 }],
+      },
+      validate(config) {
+        if (typeof (config as { x?: unknown }).x !== "number")
+          throw new Error("Invalid wind");
+      },
+      create(config) {
+        const x = (config as { x: number }).x;
+        return {
+          type: "wind",
+          order: 15,
+          update(particle, delta) {
+            particle.x += x * delta;
+          },
+        };
+      },
+    });
+
+    const config = structuredClone(defaultEffect);
+    config.emitter.behaviors.push({ type: "wind", x: 40 });
+    expect(() => checkEffect(config)).not.toThrow();
+    expect(getBehaviorEditor("wind")?.title).toBe("Wind");
+  });
+});
+
+describe("behavior registry", () => {
+  it("lists built-in behaviors with editor metadata", () => {
+    const types = listBehaviors().map((behavior) => behavior.type);
+    expect(types).toContain("spawnPoint");
+    expect(types).toContain("textureRandom");
+    expect(types).toContain("animatedSingle");
+    expect(getBehaviorEditor("speed")?.fields.some((field) => field.name === "angle")).toBe(
+      true,
+    );
   });
 });
 
@@ -83,5 +137,99 @@ describe("emitter playback", () => {
     expect(a.particles.filter((p) => p.alive).map((p) => [p.x, p.y, p.vx, p.vy])).toEqual(
       b.particles.filter((p) => p.alive).map((p) => [p.x, p.y, p.vx, p.vy]),
     );
+  });
+
+  it("assigns random, ordered, and animated frames", () => {
+    const random = new Emitter({
+      lifetime: { min: 2, max: 2 },
+      rate: 0,
+      burst: 8,
+      maxParticles: 8,
+      emitterLifetime: 0.05,
+      seed: 12,
+      behaviors: [
+        { type: "spawnPoint" },
+        { type: "textureRandom", frames: ["circle", "square"] },
+      ],
+    });
+    random.update(0.01);
+    const randomFrames = new Set(
+      random.particles.filter((particle) => particle.alive).map((particle) => particle.frame),
+    );
+    expect(randomFrames.size).toBeGreaterThan(1);
+
+    const ordered = new Emitter({
+      lifetime: { min: 2, max: 2 },
+      rate: 0,
+      burst: 4,
+      maxParticles: 4,
+      emitterLifetime: 0.05,
+      seed: 12,
+      behaviors: [
+        { type: "spawnPoint" },
+        { type: "textureOrdered", frames: ["a", "b"] },
+      ],
+    });
+    ordered.update(0.01);
+    expect(
+      ordered.particles.filter((particle) => particle.alive).map((particle) => particle.frame),
+    ).toEqual(["a", "b", "a", "b"]);
+
+    const animated = new Emitter({
+      lifetime: { min: 1, max: 1 },
+      rate: 0,
+      burst: 1,
+      maxParticles: 1,
+      emitterLifetime: 0.05,
+      seed: 12,
+      behaviors: [
+        { type: "spawnPoint" },
+        { type: "animatedSingle", frames: ["coin0", "coin1", "coin2"], fps: 10, loop: true },
+      ],
+    });
+    animated.update(0.01);
+    expect(animated.particles[0].frame).toBe("coin0");
+    animated.update(0.15);
+    expect(animated.particles[0].frame).toBe("coin1");
+  });
+
+  it("lets a custom behavior move particles", () => {
+    registerBehavior(
+      {
+        type: "nudge",
+        order: 50,
+        editor: { title: "Nudge", category: "custom", fields: [] },
+        validate() {},
+        create() {
+          return {
+            type: "nudge",
+            order: 50,
+            update(particle) {
+              particle.x += 5;
+            },
+          };
+        },
+      },
+      { overwrite: true },
+    );
+
+    const emitter = new Emitter({
+      lifetime: { min: 1, max: 1 },
+      rate: 0,
+      burst: 1,
+      maxParticles: 1,
+      emitterLifetime: 0.05,
+      seed: 1,
+      behaviors: [{ type: "spawnPoint" }, { type: "nudge" }],
+    });
+    emitter.update(0.1);
+    expect(emitter.particles[0].age).toBe(0);
+    emitter.update(0.1);
+    expect(emitter.particles[0].x).toBe(5);
+  });
+
+  it("accepts the sparks and coins presets", () => {
+    expect(() => checkEffect(getPreset("sparks"))).not.toThrow();
+    expect(() => checkEffect(getPreset("coins"))).not.toThrow();
   });
 });
