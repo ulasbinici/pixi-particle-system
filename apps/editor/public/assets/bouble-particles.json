@@ -1,0 +1,76 @@
+{"frames": {
+
+"berry":
+{
+	"frame": {"x":99,"y":99,"w":64,"h":64},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":64,"h":64},
+	"sourceSize": {"w":64,"h":64}
+},
+"bubble":
+{
+	"frame": {"x":1,"y":1,"w":96,"h":96},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":96,"h":96},
+	"sourceSize": {"w":96,"h":96}
+},
+"cherry":
+{
+	"frame": {"x":99,"y":165,"w":64,"h":64},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":64,"h":64},
+	"sourceSize": {"w":64,"h":64}
+},
+"lemon":
+{
+	"frame": {"x":165,"y":99,"w":64,"h":64},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":64,"h":64},
+	"sourceSize": {"w":64,"h":64}
+},
+"mint":
+{
+	"frame": {"x":165,"y":165,"w":64,"h":64},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":64,"h":64},
+	"sourceSize": {"w":64,"h":64}
+},
+"ring":
+{
+	"frame": {"x":1,"y":99,"w":96,"h":96},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":96,"h":96},
+	"sourceSize": {"w":96,"h":96}
+},
+"shine":
+{
+	"frame": {"x":99,"y":1,"w":88,"h":96},
+	"rotated": false,
+	"trimmed": true,
+	"spriteSourceSize": {"x":5,"y":0,"w":88,"h":96},
+	"sourceSize": {"w":96,"h":96}
+},
+"token":
+{
+	"frame": {"x":189,"y":1,"w":64,"h":64},
+	"rotated": false,
+	"trimmed": false,
+	"spriteSourceSize": {"x":0,"y":0,"w":64,"h":64},
+	"sourceSize": {"w":64,"h":64}
+}},
+"meta": {
+	"app": "https://www.codeandweb.com/texturepacker",
+	"version": "1.1",
+	"image": "bouble-particles.png",
+	"format": "RGBA8888",
+	"size": {"w":254,"h":230},
+	"scale": "1",
+	"smartupdate": "$TexturePacker:SmartUpdate:0dd8c282f3a01e070677d10060a18a71:a14e99c3b920e2deccfc08ae16c17afe:e80d2d73ff2fd952014b23734b957e17$"
+}
+}

@@ -22,9 +22,9 @@
     <small>{data.root ? "ROOT" : "EMITTER"}</small>
   </header>
   <div class="metrics">
-    <div>Rate<b>{data.rate}/s</b></div>
-    <div>Burst<b>{data.burst}</b></div>
-    <div>Life<b>{data.lifetime}</b></div>
+    <div title={data.rateTitle}>Rate<b>{data.rate}</b></div>
+    <div title={String(data.burst)}>Burst<b>{data.burst}</b></div>
+    <div title={data.lifetimeTitle}>Life<b>{data.lifetime}</b></div>
   </div>
   <div class="stack">
     <div class="title">
@@ -112,6 +112,21 @@
     justify-content: space-between;
     color: #a5b3c8;
     font-size: 12px;
+  }
+
+  .metrics > div {
+    min-width: 0;
+    flex: 1 1 0;
+  }
+
+  .metrics b {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #eff4fd;
+    font: 14px monospace;
+    margin-top: 3px;
   }
 
   b {

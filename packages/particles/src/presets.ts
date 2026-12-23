@@ -211,6 +211,96 @@ function fireworkShow(
   };
 }
 
+function flameNode(seed: number, rate: number, frames: string[]): EmitterConfig {
+  return {
+    lifetime: { min: 0.28, max: 0.7 },
+    rate,
+    burst: 0,
+    maxParticles: 360,
+    emitterLifetime: -1,
+    seed,
+    behaviors: [
+      { type: "spawnRect", width: 28, height: 8 },
+      { type: "speed", min: 70, max: 150, angle: -90, spread: 24 },
+      { type: "acceleration", x: 0, y: -24 },
+      { type: "rotation", startMin: -16, startMax: 16, speedMin: -20, speedMax: 20 },
+      frames.length === 1
+        ? { type: "texture", frame: frames[0] }
+        : { type: "animatedRandom", frames, fps: 14, loop: true },
+      {
+        type: "color",
+        stops: [
+          { time: 0, value: "#fff4b0" },
+          { time: 0.45, value: "#ff7a2a" },
+          { time: 1, value: "#5a1608" },
+        ],
+      },
+      {
+        type: "alpha",
+        stops: [
+          { time: 0, value: 0.88 },
+          { time: 1, value: 0 },
+        ],
+      },
+      {
+        type: "scale",
+        stops: [
+          { time: 0, value: 40 },
+          { time: 1, value: 72 },
+        ],
+        minMultiplier: 0.55,
+      },
+      { type: "blend", mode: "add" },
+    ],
+  };
+}
+
+function smokeNode(
+  seed: number,
+  rate: number,
+  lifeMin: number,
+  lifeMax: number,
+): EmitterConfig {
+  return {
+    lifetime: { min: lifeMin, max: lifeMax },
+    rate,
+    burst: 0,
+    maxParticles: 160,
+    emitterLifetime: -1,
+    seed,
+    behaviors: [
+      { type: "spawnRect", width: 36, height: 8 },
+      { type: "speed", min: 18, max: 46, angle: -90, spread: 28 },
+      { type: "acceleration", x: 10, y: -6 },
+      { type: "rotation", startMin: 0, startMax: 360, speedMin: -18, speedMax: 18 },
+      { type: "texture", frame: "smoke" },
+      {
+        type: "color",
+        stops: [
+          { time: 0, value: "#d8d8d8" },
+          { time: 1, value: "#7a7a7a" },
+        ],
+      },
+      {
+        type: "alpha",
+        stops: [
+          { time: 0, value: 0.78 },
+          { time: 1, value: 0 },
+        ],
+      },
+      {
+        type: "scale",
+        stops: [
+          { time: 0, value: 42 },
+          { time: 1, value: 128 },
+        ],
+        minMultiplier: 0.7,
+      },
+      { type: "blend", mode: "normal" },
+    ],
+  };
+}
+
 export const presets = {
   trail: {
     version: 1,
@@ -546,6 +636,567 @@ export const presets = {
   lagoon: fireworkShow("Lagoon", 529, 1.39, 0, "#64eeff", "#618bff"),
   rose: fireworkShow("Rose", 784, 1.57, 6, "#ff558d", "#ffac89"),
   aurora: fireworkShow("Aurora", 1039, 1.32, 12, "#c585ff", "#78fff1"),
+  bubble: {
+    version: 1,
+    name: "Bubble",
+    nodes: [
+      {
+        id: "bubble",
+        emitter: {
+          lifetime: { min: 2.4, max: 3.6 },
+          rate: 14,
+          burst: 0,
+          maxParticles: 80,
+          emitterLifetime: -1,
+          seed: 88,
+          behaviors: [
+            { type: "spawnRect", width: 520, height: 10 },
+            { type: "speed", min: 36, max: 78, angle: -90, spread: 18 },
+            { type: "acceleration", x: 10, y: -12 },
+            { type: "rotation", startMin: -12, startMax: 12, speedMin: -18, speedMax: 18 },
+            { type: "textureRandom", frames: ["bubble"] },
+            {
+              type: "scale",
+              stops: [
+                { time: 0, value: 28 },
+                { time: 1, value: 54 },
+              ],
+              minMultiplier: 0.55,
+            },
+            {
+              type: "alpha",
+              stops: [
+                { time: 0, value: 0.2 },
+                { time: 0.15, value: 0.85 },
+                { time: 1, value: 0.7 },
+              ],
+            },
+            { type: "blend", mode: "normal" },
+          ],
+        },
+      },
+      {
+        id: "pop",
+        emitter: {
+          lifetime: { min: 0.28, max: 0.32 },
+          rate: 0,
+          burst: 0,
+          maxParticles: 80,
+          emitterLifetime: -1,
+          seed: 89,
+          behaviors: [
+            { type: "spawnPoint" },
+            { type: "texture", frame: "ring" },
+            {
+              type: "scale",
+              stops: [
+                { time: 0, value: 36 },
+                { time: 1, value: 118 },
+              ],
+              minMultiplier: 0.8,
+            },
+            {
+              type: "alpha",
+              stops: [
+                { time: 0, value: 1 },
+                { time: 1, value: 0 },
+              ],
+            },
+            { type: "blend", mode: "add" },
+          ],
+        },
+      },
+      {
+        id: "droplets",
+        emitter: {
+          lifetime: { min: 0.7, max: 0.85 },
+          rate: 0,
+          burst: 0,
+          maxParticles: 240,
+          emitterLifetime: -1,
+          seed: 90,
+          behaviors: [
+            { type: "spawnPoint" },
+            { type: "speed", min: 88, max: 245, angle: -90, spread: 146 },
+            { type: "acceleration", x: 0, y: 90 },
+            { type: "texture", frame: "bubble" },
+            {
+              type: "scale",
+              stops: [
+                { time: 0, value: 11 },
+                { time: 0.5, value: 25 },
+                { time: 1, value: 2 },
+              ],
+              minMultiplier: 0.8,
+            },
+            {
+              type: "alpha",
+              stops: [
+                { time: 0, value: 1 },
+                { time: 0.5, value: 1 },
+                { time: 1, value: 0 },
+              ],
+            },
+            { type: "blend", mode: "normal" },
+          ],
+        },
+      },
+      {
+        id: "glitter",
+        emitter: {
+          lifetime: { min: 0.42, max: 0.52 },
+          rate: 0,
+          burst: 0,
+          maxParticles: 320,
+          emitterLifetime: -1,
+          seed: 91,
+          behaviors: [
+            { type: "spawnBurst", radius: 19 },
+            { type: "speed", min: 85, max: 175, angle: -90, spread: 360 },
+            { type: "acceleration", x: 0, y: 120 },
+            { type: "texture", frame: "shine" },
+            {
+              type: "scale",
+              stops: [
+                { time: 0, value: 28 },
+                { time: 1, value: 5 },
+              ],
+              minMultiplier: 0.8,
+            },
+            {
+              type: "alpha",
+              stops: [
+                { time: 0, value: 1 },
+                { time: 0.5, value: 1 },
+                { time: 1, value: 0 },
+              ],
+            },
+            { type: "blend", mode: "add" },
+          ],
+        },
+      },
+    ],
+    links: [
+      { from: "bubble", to: "pop", event: "death", count: 1 },
+      { from: "bubble", to: "droplets", event: "death", count: 5 },
+      { from: "bubble", to: "glitter", event: "death", count: 8 },
+    ],
+  },
+  rain: {
+    version: 1,
+    name: "Rain",
+    emitter: {
+      lifetime: { min: 0.55, max: 0.75 },
+      rate: 220,
+      burst: 0,
+      maxParticles: 900,
+      emitterLifetime: -1,
+      seed: 91,
+      behaviors: [
+        { type: "spawnRect", width: 980, height: 16 },
+        { type: "speed", min: 820, max: 1040, angle: 78, spread: 6 },
+        { type: "acceleration", x: 20, y: 30 },
+        { type: "rotation", startMin: -16, startMax: -8, speedMin: 0, speedMax: 0 },
+        { type: "textureRandom", frames: ["rain", "rain_soft"] },
+        {
+          type: "color",
+          stops: [
+            { time: 0, value: "#f4fbff" },
+            { time: 1, value: "#c5dff2" },
+          ],
+        },
+        {
+          type: "alpha",
+          stops: [
+            { time: 0, value: 0.72 },
+            { time: 1, value: 0.18 },
+          ],
+        },
+        {
+          type: "scale",
+          stops: [
+            { time: 0, value: 42 },
+            { time: 1, value: 58 },
+          ],
+          minMultiplier: 0.65,
+        },
+        { type: "blend", mode: "normal" },
+      ],
+    },
+  },
+  campfire: {
+    version: 1,
+    name: "Campfire",
+    nodes: [
+      {
+        id: "fire",
+        emitter: flameNode(94, 70, ["flame0", "flame1", "flame2", "flame3"]),
+      },
+      {
+        id: "smoke",
+        emitter: smokeNode(96, 14, 1.4, 2.4),
+      },
+      {
+        id: "embers",
+        emitter: {
+          lifetime: { min: 0.7, max: 1.3 },
+          rate: 16,
+          burst: 0,
+          maxParticles: 80,
+          emitterLifetime: -1,
+          seed: 95,
+          behaviors: [
+            { type: "spawnRect", width: 26, height: 6 },
+            { type: "speed", min: 30, max: 80, angle: -90, spread: 46 },
+            { type: "acceleration", x: 6, y: -8 },
+            { type: "texture", frame: "spark" },
+            {
+              type: "color",
+              stops: [
+                { time: 0, value: "#fff1b0" },
+                { time: 1, value: "#ff5a1f" },
+              ],
+            },
+            {
+              type: "alpha",
+              stops: [
+                { time: 0, value: 1 },
+                { time: 1, value: 0 },
+              ],
+            },
+            {
+              type: "scale",
+              stops: [
+                { time: 0, value: 14 },
+                { time: 1, value: 4 },
+              ],
+            },
+            { type: "blend", mode: "add" },
+          ],
+        },
+      },
+    ],
+  },
+  flame: {
+    version: 1,
+    name: "Flame",
+    emitter: flameNode(101, 90, ["fire", "glow", "flame0", "flame1"]),
+  },
+  smoke: {
+    version: 1,
+    name: "Smoke",
+    emitter: smokeNode(102, 26, 1.8, 2.8),
+  },
+  cartoonSmoke: {
+    version: 1,
+    name: "Cartoon Smoke",
+    emitter: {
+      lifetime: { min: 0.45, max: 0.75 },
+      rate: 160,
+      burst: 0,
+      maxParticles: 120,
+      emitterLifetime: 0.2,
+      seed: 103,
+      behaviors: [
+        { type: "spawnPoint" },
+        { type: "speed", min: 80, max: 220, angle: -90, spread: 70 },
+        { type: "acceleration", x: 0, y: 40 },
+        { type: "rotation", startMin: 0, startMax: 360, speedMin: -40, speedMax: 80 },
+        { type: "texture", frame: "smoke_cartoon" },
+        {
+          type: "color",
+          stops: [
+            { time: 0, value: "#eb8b58" },
+            { time: 1, value: "#575757" },
+          ],
+        },
+        {
+          type: "alpha",
+          stops: [
+            { time: 0, value: 0.85 },
+            { time: 1, value: 0 },
+          ],
+        },
+        {
+          type: "scale",
+          stops: [
+            { time: 0, value: 12 },
+            { time: 1, value: 110 },
+          ],
+        },
+        { type: "blend", mode: "normal" },
+      ],
+    },
+  },
+  cartoonSmokeBlast: {
+    version: 1,
+    name: "Cartoon Smoke Blast",
+    emitter: {
+      lifetime: { min: 0.5, max: 0.7 },
+      rate: 180,
+      burst: 0,
+      maxParticles: 160,
+      emitterLifetime: 0.15,
+      seed: 104,
+      behaviors: [
+        { type: "spawnPoint" },
+        { type: "speed", min: 180, max: 420, angle: -90, spread: 28 },
+        { type: "acceleration", x: 0, y: 60 },
+        { type: "rotation", startMin: -20, startMax: 20, speedMin: -20, speedMax: 20 },
+        { type: "texture", frame: "smoke_cartoon" },
+        {
+          type: "alpha",
+          stops: [
+            { time: 0, value: 1 },
+            { time: 1, value: 0 },
+          ],
+        },
+        {
+          type: "scale",
+          stops: [
+            { time: 0, value: 16 },
+            { time: 1, value: 140 },
+          ],
+        },
+        { type: "blend", mode: "normal" },
+      ],
+    },
+  },
+  gas: {
+    version: 1,
+    name: "Gas",
+    emitter: {
+      lifetime: { min: 1.8, max: 2.4 },
+      rate: 36,
+      burst: 0,
+      maxParticles: 240,
+      emitterLifetime: -1,
+      seed: 105,
+      behaviors: [
+        { type: "spawnCircle", radius: 120 },
+        { type: "speed", min: 8, max: 24, angle: -90, spread: 360 },
+        { type: "rotation", startMin: 0, startMax: 360, speedMin: -12, speedMax: 12 },
+        { type: "textureRandom", frames: ["smoke", "glow"] },
+        {
+          type: "color",
+          stops: [
+            { time: 0, value: "#6bff61" },
+            { time: 1, value: "#d8ff4a" },
+          ],
+        },
+        {
+          type: "alpha",
+          stops: [
+            { time: 0, value: 0.35 },
+            { time: 1, value: 0 },
+          ],
+        },
+        {
+          type: "scale",
+          stops: [
+            { time: 0, value: 70 },
+            { time: 1, value: 28 },
+          ],
+          minMultiplier: 0.6,
+        },
+        { type: "blend", mode: "screen" },
+      ],
+    },
+  },
+  bubbleSpray: {
+    version: 1,
+    name: "Bubble Spray",
+    emitter: {
+      lifetime: { min: 0.5, max: 1 },
+      rate: 120,
+      burst: 0,
+      maxParticles: 180,
+      emitterLifetime: 0.18,
+      seed: 106,
+      behaviors: [
+        { type: "spawnPoint" },
+        { type: "speed", min: 180, max: 420, angle: -90, spread: 24 },
+        { type: "acceleration", x: 0, y: 80 },
+        { type: "rotation", startMin: -12, startMax: 12, speedMin: -10, speedMax: 10 },
+        { type: "texture", frame: "soap" },
+        {
+          type: "alpha",
+          stops: [
+            { time: 0, value: 1 },
+            { time: 1, value: 0.12 },
+          ],
+        },
+        {
+          type: "scale",
+          stops: [
+            { time: 0, value: 8 },
+            { time: 1, value: 42 },
+          ],
+          minMultiplier: 0.5,
+        },
+        { type: "blend", mode: "normal" },
+      ],
+    },
+  },
+  bubbleStream: {
+    version: 1,
+    name: "Bubble Stream",
+    emitter: {
+      lifetime: { min: 1.8, max: 2.4 },
+      rate: 16,
+      burst: 0,
+      maxParticles: 80,
+      emitterLifetime: -1,
+      seed: 107,
+      behaviors: [
+        { type: "spawnPoint" },
+        { type: "speed", min: 90, max: 180, angle: -90, spread: 10 },
+        { type: "acceleration", x: 8, y: 10 },
+        { type: "rotation", startMin: -8, startMax: 8, speedMin: -16, speedMax: 16 },
+        { type: "texture", frame: "soap" },
+        {
+          type: "alpha",
+          stops: [
+            { time: 0, value: 0.95 },
+            { time: 1, value: 0.16 },
+          ],
+        },
+        {
+          type: "scale",
+          stops: [
+            { time: 0, value: 18 },
+            { time: 1, value: 36 },
+          ],
+          minMultiplier: 0.5,
+        },
+        { type: "blend", mode: "normal" },
+      ],
+    },
+  },
+  explosion2: {
+    version: 1,
+    name: "Explosion 2",
+    emitter: {
+      lifetime: { min: 0.45, max: 0.55 },
+      rate: 10,
+      burst: 10,
+      maxParticles: 80,
+      emitterLifetime: 0.31,
+      seed: 108,
+      behaviors: [
+        { type: "spawnBurst", radius: 4 },
+        { type: "speed", min: 160, max: 240, angle: 0, spread: 360 },
+        { type: "texture", frame: "glow" },
+        {
+          type: "color",
+          stops: [
+            { time: 0, value: "#fd1111" },
+            { time: 1, value: "#f7a134" },
+          ],
+        },
+        {
+          type: "alpha",
+          stops: [
+            { time: 0, value: 0.85 },
+            { time: 1, value: 0.1 },
+          ],
+        },
+        {
+          type: "scale",
+          stops: [
+            { time: 0, value: 28 },
+            { time: 1, value: 10 },
+          ],
+        },
+        { type: "blend", mode: "add" },
+      ],
+    },
+  },
+  explosion3: {
+    version: 1,
+    name: "Explosion 3",
+    emitter: {
+      lifetime: { min: 0.5, max: 0.9 },
+      rate: 280,
+      burst: 0,
+      maxParticles: 120,
+      emitterLifetime: 0.12,
+      seed: 109,
+      behaviors: [
+        { type: "spawnPoint" },
+        { type: "speed", min: 80, max: 260, angle: 0, spread: 360 },
+        { type: "acceleration", x: 0, y: 20 },
+        { type: "rotation", startMin: 0, startMax: 360, speedMin: -40, speedMax: 40 },
+        { type: "textureRandom", frames: ["glow", "smoke"] },
+        {
+          type: "color",
+          stops: [
+            { time: 0, value: "#ffdfa0" },
+            { time: 1, value: "#3a2414" },
+          ],
+        },
+        {
+          type: "alpha",
+          stops: [
+            { time: 0, value: 0.8 },
+            { time: 1, value: 0 },
+          ],
+        },
+        {
+          type: "scale",
+          stops: [
+            { time: 0, value: 18 },
+            { time: 1, value: 90 },
+          ],
+        },
+        { type: "blend", mode: "normal" },
+      ],
+    },
+  },
+  megamanDeath: {
+    version: 1,
+    name: "Megaman Death",
+    emitter: {
+      lifetime: { min: 0.7, max: 0.9 },
+      rate: 5,
+      burst: 8,
+      maxParticles: 64,
+      emitterLifetime: 0.45,
+      seed: 110,
+      behaviors: [
+        { type: "spawnBurst", radius: 6 },
+        { type: "speed", min: 140, max: 220, angle: 0, spread: 360 },
+        { type: "texture", frame: "glow" },
+        {
+          type: "color",
+          stops: [
+            { time: 0, value: "#e3f9ff" },
+            { time: 1, value: "#0ec8f8" },
+          ],
+        },
+        {
+          type: "alpha",
+          stops: [
+            { time: 0, value: 0.9 },
+            { time: 1, value: 0.35 },
+          ],
+        },
+        {
+          type: "scale",
+          stops: [
+            { time: 0, value: 22 },
+            { time: 1, value: 8 },
+          ],
+        },
+        { type: "blend", mode: "add" },
+      ],
+    },
+  },
+  flameUneven: {
+    version: 1,
+    name: "Flame Uneven",
+    emitter: flameNode(111, 28, ["fire", "glow", "flame2"]),
+  },
 } as const satisfies Record<string, EffectConfig>;
 
 export type PresetName = keyof typeof presets;

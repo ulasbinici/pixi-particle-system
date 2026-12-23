@@ -47,6 +47,7 @@
     normalizeAssets,
     syncBehaviorFrames,
   } from "./assets";
+  import { ensureBundledAtlas } from "./bundledAtlases";
   import { readSpawn, spawnBehavior, writeSpawn, type SpawnShape } from "./spawnShape";
   import {
     loadLayoutPrefs,
@@ -145,6 +146,16 @@
     fitKey += 1;
     syncFlow();
     error = "";
+  }
+
+  async function loadRuntimePreset(name: PresetName) {
+    try {
+      const next = documentFromRuntime(getPreset(name));
+      await ensureBundledAtlas(next.assets, next.effect);
+      loadDocument(next);
+    } catch (cause) {
+      error = cause instanceof Error ? cause.message : "Could not load preset";
+    }
   }
 
   function connect(connection: Connection) {
@@ -419,9 +430,11 @@
     placeCreated(addEmitter(document, position ?? {}));
   }
 
-  function addPresetAt(name: PresetName, position: FlowPoint) {
+  async function addPresetAt(name: PresetName, position: FlowPoint) {
     try {
+      await ensureBundledAtlas(document.assets, getPreset(name));
       const created = addPreset(document, name, position);
+      syncBehaviorFrames(document);
       placeCreated(created[0] ?? document.effect.nodes[0].id);
     } catch (cause) {
       error = cause instanceof Error ? cause.message : "Could not add preset";
@@ -707,13 +720,14 @@
             onchange={(event) => {
               const name = event.currentTarget.value as PresetName | "";
               if (!name) return;
-              loadDocument(documentFromRuntime(getPreset(name)));
+              void loadRuntimePreset(name);
               event.currentTarget.value = "";
             }}
           >
             <option value="">Load preset</option>
             {#each presetNames as name (name)}
-              <option value={name}>{presets[name].name}</option>
+              {const presetLabel = presets[name].name}
+              <option value={name}>{presetLabel}</option>
             {/each}
           </select>
           <span class="sep"></span>

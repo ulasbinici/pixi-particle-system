@@ -68,6 +68,11 @@ describe("graph validation", () => {
     expect(() => checkEffect(getPreset("lagoon"))).not.toThrow();
     expect(() => checkEffect(getPreset("rose"))).not.toThrow();
     expect(() => checkEffect(getPreset("aurora"))).not.toThrow();
+    expect(() => checkEffect(getPreset("bubble"))).not.toThrow();
+    expect(() => checkEffect(getPreset("rain"))).not.toThrow();
+    expect(() => checkEffect(getPreset("campfire"))).not.toThrow();
+    expect(() => checkEffect(getPreset("smoke"))).not.toThrow();
+    expect(() => checkEffect(getPreset("flame"))).not.toThrow();
   });
 
   it("spawns interval children at the source particle", () => {

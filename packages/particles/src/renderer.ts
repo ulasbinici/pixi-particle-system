@@ -43,8 +43,10 @@ export class ParticleRenderer {
       particle.rotation = state.rotation;
       particle.anchorX = 0.5;
       particle.anchorY = 0.5;
-      particle.scaleX = size / Math.max(1, texture.width);
-      particle.scaleY = size / Math.max(1, texture.height);
+      const span = Math.max(1, texture.width, texture.height);
+      const scale = size / span;
+      particle.scaleX = scale;
+      particle.scaleY = scale;
       particle.tint = state.tint;
       particle.alpha = state.alpha;
       live += 1;

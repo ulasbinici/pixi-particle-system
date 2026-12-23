@@ -11,11 +11,24 @@ export type EmitterBehaviorItem = {
 export type EmitterNodeData = {
   label: string;
   root: boolean;
-  rate: number;
+  rate: string;
+  rateTitle: string;
   burst: number;
   lifetime: string;
+  lifetimeTitle: string;
   behaviors: EmitterBehaviorItem[];
 };
+
+function compactNumber(value: number) {
+  if (!Number.isFinite(value)) return String(value);
+  return String(Number(value.toFixed(2)));
+}
+
+function lifetimeLabel(min: number, max: number) {
+  const start = compactNumber(min);
+  const end = compactNumber(max);
+  return start === end ? `${start}s` : `${start}-${end}s`;
+}
 
 export function nodesFromDocument(
   document: EditorDocument,
@@ -31,9 +44,11 @@ export function nodesFromDocument(
       data: {
         label: layout?.label ?? node.id,
         root: !incoming.has(node.id),
-        rate: node.emitter.rate,
+        rate: `${compactNumber(node.emitter.rate)}/s`,
+        rateTitle: `${node.emitter.rate}/s`,
         burst: node.emitter.burst,
-        lifetime: `${node.emitter.lifetime.min}-${node.emitter.lifetime.max}s`,
+        lifetime: lifetimeLabel(node.emitter.lifetime.min, node.emitter.lifetime.max),
+        lifetimeTitle: `${node.emitter.lifetime.min}-${node.emitter.lifetime.max}s`,
         behaviors: node.emitter.behaviors.map((behavior: Behavior) => ({
           type: behavior.type,
           title: getBehavior(behavior.type)?.editor.title ?? behavior.type,
