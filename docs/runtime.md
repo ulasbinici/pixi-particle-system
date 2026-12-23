@@ -1,6 +1,6 @@
 # Runtime
 
-`@pixi-fx/particles` plays a single emitter from JSON or an `EmitterConfig` object.
+`@pixi-fx/particles` plays a single emitter or an event graph from JSON.
 
 ## Install
 
@@ -38,15 +38,22 @@ app.stage.addChild(effect.view);
 | Member | Purpose |
 | --- | --- |
 | `effect.view` | Display object to add to the stage. |
-| `effect.emit` | Start or stop spawning. Live particles continue to age. |
+| `effect.emit` | Start or stop root emitters. Live particles continue to age. |
 | `effect.update(deltaSeconds)` | Advance the simulation. |
 | `effect.reset()` | Clear particles and restore the seed. |
-| `effect.particleCount` | Number of live particles. |
+| `effect.trigger(name?)` | Fire `trigger` links. |
+| `effect.particleCount` | Number of live particles across the graph. |
 | `effect.destroy()` | Detach the ticker and release the renderer. |
+
+`effect.emitter` is the first root emitter. Graph documents may contain several emitters.
 
 ## Coordinates
 
 Positive Y points down. Angle `0` points right. Angle `-90` points up. Angles are degrees.
+
+## Events
+
+Birth, death, interval, lifetime, and trigger links can spawn another emitter. See [json.md](json.md).
 
 ## Texture frames
 

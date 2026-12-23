@@ -2,6 +2,10 @@
 
 Runtime documents use version `1`. Layout data belongs in a later editor document and is omitted here.
 
+A document may describe one emitter or a graph of emitters connected by events.
+
+## Single emitter
+
 ```json
 {
   "version": 1,
@@ -29,6 +33,24 @@ Runtime documents use version `1`. Layout data belongs in a later editor documen
 }
 ```
 
+## Graph
+
+```json
+{
+  "version": 1,
+  "name": "Firework",
+  "nodes": [
+    { "id": "rocket", "emitter": { "lifetime": { "min": 0.7, "max": 0.7 }, "rate": 0, "burst": 1, "maxParticles": 4, "emitterLifetime": 0.05, "seed": 77, "behaviors": [{ "type": "spawnPoint" }] } },
+    { "id": "burst", "emitter": { "lifetime": { "min": 0.45, "max": 0.85 }, "rate": 0, "burst": 0, "maxParticles": 80, "emitterLifetime": -1, "seed": 78, "behaviors": [{ "type": "spawnBurst", "radius": 2 }] } }
+  ],
+  "links": [
+    { "from": "rocket", "to": "burst", "event": "death", "count": 48, "inherit": { "velocity": 0.2 } }
+  ]
+}
+```
+
+Nodes with no incoming links are roots and emit on their own rate and burst. Other nodes spawn only when an event fires. Optional `roots` can name the starting nodes explicitly.
+
 ## Emitter fields
 
 | Field | Meaning |
@@ -40,6 +62,24 @@ Runtime documents use version `1`. Layout data belongs in a later editor documen
 | `emitterLifetime` | Seconds to keep emitting. `-1` means unlimited. |
 | `seed` | Integer seed for repeatable playback. |
 | `behaviors` | Spawn, motion, texture, and appearance stack. |
+
+## Link fields
+
+| Field | Meaning |
+| --- | --- |
+| `from`, `to` | Node ids. |
+| `event` | `birth`, `death`, `interval`, `lifetime`, or `trigger`. |
+| `delay` | Seconds to wait before spawning. Default `0`. |
+| `count` | Particles spawned on the target. Default `1`. |
+| `probability` | Chance from `0` to `1`. Default `1`. |
+| `interval` | Seconds between `interval` events. |
+| `at` | Normalized lifetime for a `lifetime` event. Default `1`. |
+| `trigger` | Optional name matched by `effect.trigger(name)`. |
+| `inherit` | Optional `velocity`, `color`, `scale`, and `rotation`. |
+
+Child particles spawn at the source particle position. `inherit.velocity` adds that fraction of the parent velocity.
+
+Graphs cannot contain cycles. Every node must be reachable from a root.
 
 ## Behaviors
 

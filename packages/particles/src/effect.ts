@@ -1,8 +1,8 @@
 import { Container, Ticker, type Texture } from "pixi.js";
-import { Emitter } from "./emitter";
+import type { Emitter } from "./emitter";
+import { ParticleGraph } from "./graph";
 import { ParticleRenderer } from "./renderer";
 import type { EffectConfig, EmitterConfig } from "./types";
-import { checkEffect, checkEmitter } from "./validate";
 
 export type ParticleEffectOptions = {
   texture: Texture;
@@ -12,19 +12,11 @@ export type ParticleEffectOptions = {
   emit?: boolean;
 };
 
-function asEmitterConfig(config: EffectConfig | EmitterConfig): EmitterConfig {
-  if ("emitter" in config) {
-    checkEffect(config);
-    return config.emitter;
-  }
-  checkEmitter(config);
-  return config;
-}
-
 export class ParticleEffect {
   readonly view = new Container();
+  readonly graph: ParticleGraph;
   readonly emitter: Emitter;
-  private readonly renderer: ParticleRenderer;
+  private readonly renderers: ParticleRenderer[] = [];
   private readonly onTick = (ticker: Ticker) => {
     this.update(ticker.deltaMS * 0.001);
   };
@@ -32,15 +24,18 @@ export class ParticleEffect {
   private destroyed = false;
 
   constructor(options: ParticleEffectOptions) {
-    const config = asEmitterConfig(options.config);
-    this.emitter = new Emitter(config);
-    this.emitter.emit = options.emit ?? true;
-    this.renderer = new ParticleRenderer(
-      options.texture,
-      this.emitter.blend,
-      options.frames,
-    );
-    this.view.addChild(this.renderer.view);
+    this.graph = new ParticleGraph(options.config);
+    this.emitter = this.graph.emitter;
+    this.graph.emit = options.emit ?? true;
+    for (const emitter of this.graph.nodes.values()) {
+      const renderer = new ParticleRenderer(
+        options.texture,
+        emitter.blend,
+        options.frames,
+      );
+      this.renderers.push(renderer);
+      this.view.addChild(renderer.view);
+    }
     this.view.label = "ParticleEffect";
     this.autoUpdate = options.autoUpdate ?? false;
   }
@@ -57,33 +52,46 @@ export class ParticleEffect {
   }
 
   get emit() {
-    return this.emitter.emit;
+    return this.graph.emit;
   }
 
   set emit(value: boolean) {
-    this.emitter.emit = value;
+    this.graph.emit = value;
   }
 
   get particleCount() {
-    return this.emitter.liveCount;
+    return this.graph.particleCount;
   }
 
   update(deltaSeconds: number) {
     if (this.destroyed) return;
-    this.emitter.update(deltaSeconds);
-    this.renderer.sync(this.emitter.particles);
+    this.graph.update(deltaSeconds);
+    this.sync();
   }
 
   reset() {
-    this.emitter.reset();
-    this.renderer.sync(this.emitter.particles);
+    this.graph.reset();
+    this.sync();
+  }
+
+  trigger(name?: string) {
+    this.graph.trigger(name);
+    this.sync();
   }
 
   destroy() {
     if (this.destroyed) return;
     this.autoUpdate = false;
-    this.renderer.destroy();
+    for (const renderer of this.renderers) renderer.destroy();
     this.view.destroy({ children: true });
     this.destroyed = true;
+  }
+
+  private sync() {
+    let index = 0;
+    for (const emitter of this.graph.nodes.values()) {
+      this.renderers[index]?.sync(emitter.particles);
+      index += 1;
+    }
   }
 }

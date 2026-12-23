@@ -242,6 +242,91 @@ export const presets = {
       ],
     },
   },
+  firework: {
+    version: 1,
+    name: "Firework",
+    nodes: [
+      {
+        id: "rocket",
+        emitter: {
+          lifetime: { min: 0.7, max: 0.7 },
+          rate: 0,
+          burst: 1,
+          maxParticles: 4,
+          emitterLifetime: 0.05,
+          seed: 77,
+          behaviors: [
+            { type: "spawnPoint" },
+            { type: "speed", min: 260, max: 300, angle: -90, spread: 8 },
+            { type: "acceleration", x: 0, y: 40 },
+            {
+              type: "color",
+              stops: [
+                { time: 0, value: "#fff4c2" },
+                { time: 1, value: "#ffb347" },
+              ],
+            },
+            {
+              type: "scale",
+              stops: [
+                { time: 0, value: 10 },
+                { time: 1, value: 6 },
+              ],
+            },
+            { type: "blend", mode: "add" },
+          ],
+        },
+      },
+      {
+        id: "burst",
+        emitter: {
+          lifetime: { min: 0.45, max: 0.85 },
+          rate: 0,
+          burst: 0,
+          maxParticles: 80,
+          emitterLifetime: -1,
+          seed: 78,
+          behaviors: [
+            { type: "spawnBurst", radius: 2 },
+            { type: "speed", min: 80, max: 180, angle: 0, spread: 360 },
+            { type: "acceleration", x: 0, y: 90 },
+            {
+              type: "color",
+              stops: [
+                { time: 0, value: "#fff1b0" },
+                { time: 0.45, value: "#ff6a3d" },
+                { time: 1, value: "#7a2cff" },
+              ],
+            },
+            {
+              type: "alpha",
+              stops: [
+                { time: 0, value: 1 },
+                { time: 1, value: 0 },
+              ],
+            },
+            {
+              type: "scale",
+              stops: [
+                { time: 0, value: 14 },
+                { time: 1, value: 0 },
+              ],
+            },
+            { type: "blend", mode: "add" },
+          ],
+        },
+      },
+    ],
+    links: [
+      {
+        from: "rocket",
+        to: "burst",
+        event: "death",
+        count: 48,
+        inherit: { velocity: 0.2 },
+      },
+    ],
+  },
 } as const satisfies Record<string, EffectConfig>;
 
 export type PresetName = keyof typeof presets;

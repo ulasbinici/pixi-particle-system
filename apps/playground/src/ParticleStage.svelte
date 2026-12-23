@@ -32,7 +32,8 @@
     let alive = true;
     const tick = () => {
       if (!alive || !effect) return;
-      effect.emit = playing && preset !== "explosion" ? true : effect.emit;
+      const once = preset === "explosion" || preset === "firework";
+      effect.emit = playing && !once ? true : effect.emit;
       if (playing) effect.update(Math.min(0.05, app.ticker.deltaMS * 0.001));
       onCount?.(effect.particleCount);
     };
@@ -90,10 +91,10 @@
       const place = () => {
         if (!effect) return;
         const snow = preset === "snow";
-        const explosion = preset === "explosion";
+        const burst = preset === "explosion" || preset === "firework";
         effect.view.position.set(
           app.screen.width / 2,
-          snow ? 24 : explosion ? app.screen.height * 0.5 : app.screen.height * 0.72,
+          snow ? 24 : burst ? app.screen.height * (preset === "firework" ? 0.78 : 0.5) : app.screen.height * 0.72,
         );
       };
 
@@ -119,7 +120,7 @@
         if (!effect) return;
         const rect = app.canvas.getBoundingClientRect();
         effect.view.position.set(event.clientX - rect.left, event.clientY - rect.top);
-        if (preset === "explosion") {
+        if (preset === "explosion" || preset === "firework") {
           effect.reset();
           effect.emit = true;
         }

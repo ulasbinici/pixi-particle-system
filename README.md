@@ -47,7 +47,7 @@ The host supplies the PixiJS `Texture`. See [docs/runtime.md](docs/runtime.md), 
 
 ## Playground
 
-Open the playground, pick a preset, then click the stage to move the emitter. Sparks and Coins use atlas frames. Pause and Restart are on the toolbar.
+Open the playground, pick a preset, then click the stage to move the emitter. Firework chains a rocket death into a burst. Sparks and Coins use atlas frames. Pause and Restart are on the toolbar.
 
 ## Git
 
@@ -55,4 +55,4 @@ Work lands on `dev`. `main` holds published versions. Each approved release is t
 
 ## Status
 
-The single-emitter runtime can register custom behaviors and play atlas frames. Graph playback and the visual editor come next.
+The runtime can play single emitters and event graphs. The visual editor comes next.

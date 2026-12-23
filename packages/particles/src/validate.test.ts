@@ -231,5 +231,6 @@ describe("emitter playback", () => {
   it("accepts the sparks and coins presets", () => {
     expect(() => checkEffect(getPreset("sparks"))).not.toThrow();
     expect(() => checkEffect(getPreset("coins"))).not.toThrow();
+    expect(() => checkEffect(getPreset("firework"))).not.toThrow();
   });
 });

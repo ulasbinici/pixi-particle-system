@@ -1,19 +1,25 @@
 import { compileBehaviors, type CompiledBehaviors } from "./behaviors";
 import { createParticle, resetParticle } from "./particle";
 import { createRandom, rangeValue } from "./random";
-import type { EmitterConfig, ParticleState } from "./types";
+import type { EmitterConfig, InheritConfig, ParticleState, SpawnOrigin } from "./types";
 import { checkEmitter } from "./validate";
 
 export class Emitter {
   readonly particles: ParticleState[] = [];
   readonly config: EmitterConfig;
   emit = true;
+  autoEmit = true;
+  onSpawn?: (particle: ParticleState) => void;
+  onDeath?: (particle: ParticleState) => void;
+  onLifetime?: (particle: ParticleState, at: number) => void;
+  lifetimeMarks: number[] = [];
   private readonly behaviors: CompiledBehaviors;
   private random: () => number;
   private spawnTimer = 0;
   private elapsed = 0;
   private nextIndex = 0;
   private burstDone = false;
+  private readonly firedLifetime = new Map<ParticleState, Set<number>>();
 
   constructor(config: EmitterConfig) {
     checkEmitter(config);
@@ -38,6 +44,7 @@ export class Emitter {
     this.nextIndex = 0;
     this.burstDone = false;
     this.emit = true;
+    this.firedLifetime.clear();
   }
 
   update(deltaSeconds: number) {
@@ -49,15 +56,18 @@ export class Emitter {
     for (const particle of this.particles) {
       if (!particle.alive) continue;
       particle.age += deltaSeconds;
+      this.emitLifetime(particle);
       if (particle.age >= particle.lifetime) {
+        this.onDeath?.(particle);
         this.behaviors.recycle(particle);
+        this.firedLifetime.delete(particle);
         resetParticle(particle);
         continue;
       }
       this.behaviors.update(particle, deltaSeconds);
     }
 
-    if (this.emit) {
+    if (this.emit && this.autoEmit) {
       if (!this.burstDone && this.config.burst > 0) {
         this.spawnWave(this.config.burst);
         this.burstDone = true;
@@ -76,11 +86,32 @@ export class Emitter {
       this.emit = false;
   }
 
-  private spawnWave(count: number) {
-    for (let i = 0; i < count; i++) this.spawnOne(i, count);
+  spawnWave(count: number, origin?: SpawnOrigin, inherit?: InheritConfig) {
+    for (let i = 0; i < count; i++) this.spawnOne(i, count, origin, inherit);
   }
 
-  private spawnOne(waveIndex: number, waveCount: number) {
+  private emitLifetime(particle: ParticleState) {
+    if (!this.onLifetime || this.lifetimeMarks.length === 0) return;
+    const time = particle.lifetime > 0 ? particle.age / particle.lifetime : 1;
+    let fired = this.firedLifetime.get(particle);
+    if (!fired) {
+      fired = new Set();
+      this.firedLifetime.set(particle, fired);
+    }
+    for (const at of this.lifetimeMarks) {
+      if (time >= at && !fired.has(at)) {
+        fired.add(at);
+        this.onLifetime(particle, at);
+      }
+    }
+  }
+
+  private spawnOne(
+    waveIndex: number,
+    waveCount: number,
+    origin?: SpawnOrigin,
+    inherit?: InheritConfig,
+  ) {
     if (this.liveCount >= this.config.maxParticles) return;
     const particle = this.particles.find((item) => !item.alive) ?? this.alloc();
     resetParticle(particle);
@@ -89,6 +120,18 @@ export class Emitter {
     particle.index = this.nextIndex++;
     particle.lifetime = rangeValue(this.config.lifetime, this.random());
     this.behaviors.spawn(particle, this.random, waveIndex, waveCount);
+    if (origin) {
+      particle.x += origin.x;
+      particle.y += origin.y;
+      if (inherit?.velocity) {
+        particle.vx += origin.vx * inherit.velocity;
+        particle.vy += origin.vy * inherit.velocity;
+      }
+      if (inherit?.color) particle.tint = origin.tint;
+      if (inherit?.scale) particle.size = origin.size;
+      if (inherit?.rotation) particle.rotation = origin.rotation;
+    }
+    this.onSpawn?.(particle);
   }
 
   private alloc() {

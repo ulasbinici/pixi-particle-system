@@ -2,9 +2,9 @@
 
 This repository will ship a PixiJS 8 particle system and a visual editor. Runtime applications load a JSON effect. The editor authors that JSON. Playground hosts both during development.
 
-**Current milestone: v0.5 · Event graph runtime**
+**Current milestone: v0.6 · Editor package**
 
-**Next milestone: v0.6 · Editor package**
+**Next milestone: v0.7 · Playground and editor hosting**
 
 ## Product goals
 
@@ -94,11 +94,13 @@ Completed.
 
 ### v0.5 · Event graph runtime
 
+Completed.
+
 - Compile a graph of emitters and event links.
 - Support Birth, Death, Interval, Lifetime, and Trigger.
 - Apply delay, count, probability, and optional inheritance of velocity, color, scale, and rotation.
 - Reject cycles and unreachable nodes during validation.
-- Play a chained effect in the playground.
+- Play a chained Firework effect in the playground.
 
 ### v0.6 · Editor package
 

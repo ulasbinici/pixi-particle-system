@@ -52,10 +52,57 @@ export type EmitterConfig = {
   behaviors: Behavior[];
 };
 
-export type EffectConfig = {
+export type EventKind = "birth" | "death" | "interval" | "lifetime" | "trigger";
+
+export type InheritConfig = {
+  velocity?: number;
+  color?: boolean;
+  scale?: boolean;
+  rotation?: boolean;
+};
+
+export type EffectNode = {
+  id: string;
+  emitter: EmitterConfig;
+};
+
+export type EffectLink = {
+  from: string;
+  to: string;
+  event: EventKind;
+  delay?: number;
+  count?: number;
+  probability?: number;
+  interval?: number;
+  at?: number;
+  trigger?: string;
+  inherit?: InheritConfig;
+};
+
+export type SingleEffectConfig = {
   version: 1;
   name: string;
   emitter: EmitterConfig;
+};
+
+export type GraphEffectConfig = {
+  version: 1;
+  name: string;
+  nodes: EffectNode[];
+  links?: EffectLink[];
+  roots?: string[];
+};
+
+export type EffectConfig = SingleEffectConfig | GraphEffectConfig;
+
+export type SpawnOrigin = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  rotation: number;
+  size: number;
+  tint: number;
 };
 
 export type ParticleState = {
