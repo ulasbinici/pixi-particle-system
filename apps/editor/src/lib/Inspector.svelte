@@ -3,7 +3,9 @@
   import { getBehavior, type EventKind } from "@pixi-fx/particles";
   import { behaviorChoices, createBehavior } from "./behaviors";
   import { behaviorIcon } from "./behaviorIcons";
+  import AssetPanel from "./AssetPanel.svelte";
   import BehaviorFields from "./BehaviorFields.svelte";
+  import { frameNames, syncBehaviorFrames } from "./assets";
   import { linkId } from "./document";
   import type { EditorDocument } from "./types";
 
@@ -27,6 +29,7 @@
 
   const events: EventKind[] = ["birth", "death", "interval", "lifetime", "trigger"];
   const choices = $derived(behaviorChoices());
+  const frames = $derived(frameNames(document.assets));
   const node = $derived(
     document.effect.nodes.find((item) => item.id === selectedNodeId) ?? null,
   );
@@ -62,7 +65,18 @@
         return current?.group !== definition.group;
       });
     }
-    node.emitter.behaviors.push(createBehavior(addType));
+    const next = createBehavior(addType);
+    if (next.type === "texture") next.frame = frames[0] ?? "";
+    if (
+      next.type === "textureRandom" ||
+      next.type === "textureOrdered" ||
+      next.type === "animatedSingle" ||
+      next.type === "animatedRandom"
+    ) {
+      const selected = frames.length ? [...frames] : ["circle"];
+      if ("frames" in next) next.frames = selected;
+    }
+    node.emitter.behaviors.push(next);
     onChange();
   }
 
@@ -129,6 +143,13 @@
 </script>
 
 <aside class={{ left: dock === "left" }}>
+  <AssetPanel
+    bind:assets={document.assets}
+    onChange={() => {
+      syncBehaviorFrames(document);
+      onChange();
+    }}
+  />
   {#if link}
     <h2>Link</h2>
     <p>{link.from} → {link.to}</p>
@@ -411,7 +432,11 @@
             </button>
           </div>
         </header>
-        <BehaviorFields bind:behavior={node.emitter.behaviors[index]} {onChange} />
+        <BehaviorFields
+          bind:behavior={node.emitter.behaviors[index]}
+          frameNames={frames}
+          {onChange}
+        />
       </section>
     {/each}
   {:else}
@@ -439,6 +464,7 @@
     padding: 0.7rem 0.75rem 1rem;
     overflow: auto;
     overflow-x: hidden;
+    scrollbar-gutter: stable;
     min-height: 0;
     min-width: 0;
     border-left: 1px solid #354052;

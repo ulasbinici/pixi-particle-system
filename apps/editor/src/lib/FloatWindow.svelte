@@ -5,24 +5,35 @@
   let {
     title,
     open = $bindable(true),
+    left = $bindable(28),
+    top = $bindable(96),
+    width = $bindable(460),
+    height = $bindable(380),
+    collapsed = $bindable(false),
     children,
+    actions,
+    onclose,
+    onchange,
   }: {
     title: string;
     open?: boolean;
+    left?: number;
+    top?: number;
+    width?: number;
+    height?: number;
+    collapsed?: boolean;
     children: Snippet;
+    actions?: Snippet;
+    onclose?: () => void;
+    onchange?: () => void;
   } = $props();
-
-  let width = $state(460);
-  let height = $state(380);
-  let left = $state(28);
-  let top = $state(typeof window === "undefined" ? 96 : Math.max(88, window.innerHeight - 420));
-  let collapsed = $state(false);
 
   function clamp() {
     left = Math.max(8, Math.min(left, window.innerWidth - 140));
     top = Math.max(8, Math.min(top, window.innerHeight - 48));
     width = Math.max(300, Math.min(width, window.innerWidth - 16));
     height = Math.max(240, Math.min(height, window.innerHeight - 16));
+    onchange?.();
   }
 
   function move(event: PointerEvent) {
@@ -65,6 +76,8 @@
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
   }
+
+  clamp();
 </script>
 
 <svelte:window onresize={clamp} />
@@ -82,12 +95,20 @@
         <GripHorizontal size={16} />
         {title}
       </button>
+      {#if actions}
+        <div class="actions">
+          {@render actions()}
+        </div>
+      {/if}
       <button
         class="icon"
         type="button"
         title={collapsed ? "Expand panel" : "Collapse panel"}
         aria-label={collapsed ? "Expand panel" : "Collapse panel"}
-        onclick={() => (collapsed = !collapsed)}
+        onclick={() => {
+          collapsed = !collapsed;
+          onchange?.();
+        }}
       >
         {#if collapsed}
           <ChevronDown size={16} />
@@ -100,7 +121,10 @@
         type="button"
         title="Close panel"
         aria-label="Close panel"
-        onclick={() => (open = false)}
+        onclick={() => {
+          open = false;
+          onclose?.();
+        }}
       >
         <X size={16} />
       </button>
@@ -130,19 +154,43 @@
 
   .title {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.4rem;
-    height: 40px;
-    padding: 0 0.55rem;
+    min-height: 40px;
+    padding: 0.25rem 0.55rem;
     background: #252b36;
     border-bottom: 1px solid #323641;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    margin-left: auto;
+  }
+
+  .actions :global(button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid #3a4a63;
+    border-radius: 6px;
+    background: #1a2230;
+    color: inherit;
+    cursor: pointer;
   }
 
   .grip {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    flex: 1;
+    flex: 1 1 6rem;
+    min-width: 0;
     margin-right: auto;
     border: 0;
     background: transparent;

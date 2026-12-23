@@ -1,14 +1,23 @@
 <script lang="ts">
   import { useSvelteFlow } from "@xyflow/svelte";
 
-  let { fitKey }: { fitKey: number } = $props();
+  let {
+    fitKey,
+    fitViewOptions,
+  }: {
+    fitKey: number;
+    fitViewOptions: { padding: number; maxZoom: number };
+  } = $props();
   const { fitView } = useSvelteFlow();
 
-  $effect(() => {
+  function syncFit(_node: HTMLElement) {
     fitKey;
+    const options = fitViewOptions;
     const frame = requestAnimationFrame(() => {
-      void fitView({ padding: 0.35 });
+      void fitView(options);
     });
     return () => cancelAnimationFrame(frame);
-  });
+  }
 </script>
+
+<span hidden {@attach syncFit}></span>

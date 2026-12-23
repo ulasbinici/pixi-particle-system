@@ -1,39 +1,205 @@
 <script lang="ts">
+  import { Maximize2, ZoomIn, ZoomOut } from "@lucide/svelte";
   import { Application, Graphics, Rectangle, Texture } from "pixi.js";
   import { ParticleEffect, type EffectConfig } from "@pixi-fx/particles";
+  import { BUILTIN_FRAME_SIZE, defaultAssets } from "./assets";
+  import SpawnGizmo from "./SpawnGizmo.svelte";
+  import type { SpawnShape } from "./spawnShape";
+  import type { EditorAssets } from "./types";
 
   let {
     config,
+    assets = defaultAssets(),
     playing,
     restartKey,
+    spawn = { kind: "point" },
+    showGizmos = true,
     onCount,
     onError,
+    onSpawn,
   }: {
     config: EffectConfig;
+    assets?: EditorAssets;
     playing: boolean;
     restartKey: number;
+    spawn?: SpawnShape;
+    showGizmos?: boolean;
     onCount?: (count: number) => void;
     onError?: (message: string) => void;
+    onSpawn?: (shape: SpawnShape) => void;
   } = $props();
 
-  const FRAME = 32;
+  let zoom = $state(1);
+  let originX = $state(0);
+  let originY = $state(0);
+  let placed = $state(false);
+  let stageWidth = $state(0);
+  let stageHeight = $state(0);
+  let wrapEl = $state<HTMLDivElement>();
+  let scaleView: ((value: number) => void) | undefined;
 
-  function slice(source: Texture["source"], index: number) {
+  function captureWrap(node: HTMLDivElement) {
+    wrapEl = node;
+    return () => {
+      wrapEl = undefined;
+    };
+  }
+
+  function sliceBuiltin(source: Texture["source"], index: number) {
     return new Texture({
       source,
-      frame: new Rectangle(index * FRAME, 0, FRAME, FRAME),
+      frame: new Rectangle(index * BUILTIN_FRAME_SIZE, 0, BUILTIN_FRAME_SIZE, BUILTIN_FRAME_SIZE),
     });
+  }
+
+  function setZoom(next: number) {
+    zoom = Math.max(0.25, Math.min(4, Number(next.toFixed(2))));
+    scaleView?.(zoom);
   }
 
   function mountStage(host: HTMLDivElement) {
     const app = new Application();
     let effect: ParticleEffect | undefined;
     let atlas: Texture | undefined;
+    let owned: Texture[] = [];
+    let frames: Record<string, Texture> = {};
+    let textureKey = "";
     let alive = true;
+    let generation = 0;
+    let lastSync = "";
+    let syncing = false;
     let observer: ResizeObserver | undefined;
+    let resolveReady: (() => void) | undefined;
+    const ready = new Promise<void>((resolve) => {
+      resolveReady = resolve;
+    });
+
+    scaleView = (value) => {
+      effect?.view.scale.set(value);
+    };
+
+    const place = () => {
+      if (!app.screen.width) return;
+      originX = Math.max(16, Math.min(originX, app.screen.width - 16));
+      originY = Math.max(16, Math.min(originY, app.screen.height - 16));
+      effect?.view.position.set(originX, originY);
+      effect?.view.scale.set(zoom);
+    };
+
+    const clearTextures = () => {
+      for (const texture of owned) texture.destroy();
+      owned = [];
+      frames = {};
+      atlas?.destroy(true);
+      atlas = undefined;
+      textureKey = "";
+    };
+
+    const loadTextures = async (nextAssets: EditorAssets) => {
+      const key = `${nextAssets.image ?? "builtin"}:${JSON.stringify(nextAssets.frames)}`;
+      if (key === textureKey && Object.keys(frames).length) return;
+      clearTextures();
+      if (nextAssets.image) {
+        const image = new Image();
+        image.src = nextAssets.image;
+        await image.decode();
+        if (!alive) return;
+        atlas = Texture.from(image);
+        for (const frame of nextAssets.frames) {
+          const texture = new Texture({
+            source: atlas.source,
+            frame: new Rectangle(frame.x, frame.y, frame.width, frame.height),
+          });
+          frames[frame.name] = texture;
+          owned.push(texture);
+        }
+      } else {
+        const brush = new Graphics()
+          .circle(16, 16, 14)
+          .fill(0xffffff)
+          .rect(40, 4, 24, 24)
+          .fill(0xffffff)
+          .poly([80, 4, 92, 16, 80, 28, 68, 16])
+          .fill(0xffffff)
+          .star(112, 16, 5, 14, 6)
+          .fill(0xffffff)
+          .ellipse(144, 16, 12, 14)
+          .fill(0xffd56a)
+          .ellipse(176, 16, 8, 14)
+          .fill(0xffd56a)
+          .ellipse(208, 16, 4, 14)
+          .fill(0xffd56a)
+          .ellipse(240, 16, 8, 14)
+          .fill(0xffe7a3);
+        atlas = app.renderer.generateTexture({
+          target: brush,
+          frame: new Rectangle(0, 0, BUILTIN_FRAME_SIZE * 8, BUILTIN_FRAME_SIZE),
+          resolution: 1,
+        });
+        brush.destroy();
+        frames = {
+          circle: sliceBuiltin(atlas.source, 0),
+          square: sliceBuiltin(atlas.source, 1),
+          diamond: sliceBuiltin(atlas.source, 2),
+          star: sliceBuiltin(atlas.source, 3),
+          coin0: sliceBuiltin(atlas.source, 4),
+          coin1: sliceBuiltin(atlas.source, 5),
+          coin2: sliceBuiltin(atlas.source, 6),
+          coin3: sliceBuiltin(atlas.source, 7),
+        };
+        owned = Object.values(frames);
+      }
+      textureKey = key;
+    };
+
+    const boot = (nextConfig: EffectConfig, nextAssets: EditorAssets) => {
+      effect?.destroy();
+      effect = undefined;
+      try {
+        const texture = frames[nextAssets.frames[0]?.name] ?? Object.values(frames)[0];
+        if (!texture) throw new Error("Atlas has no frames");
+        effect = new ParticleEffect({
+          texture,
+          frames,
+          config: nextConfig,
+          autoUpdate: false,
+          emit: playing,
+        });
+        app.stage.addChild(effect.view);
+        place();
+      } catch (error) {
+        effect = undefined;
+        onError?.(error instanceof Error ? error.message : "Preview failed");
+      }
+    };
+
+    const syncKey = () =>
+      `${restartKey}:${JSON.stringify(config)}:${assets.image ?? "builtin"}:${JSON.stringify(assets.frames)}`;
+
+    const refresh = async () => {
+      const key = syncKey();
+      if (syncing || key === lastSync) return;
+      syncing = true;
+      const token = ++generation;
+      const nextConfig = JSON.parse(JSON.stringify(config)) as EffectConfig;
+      const nextAssets = JSON.parse(JSON.stringify(assets)) as EditorAssets;
+      try {
+        await ready;
+        if (!alive || token !== generation) return;
+        await loadTextures(nextAssets);
+        if (!alive || token !== generation) return;
+        boot(nextConfig, nextAssets);
+        lastSync = key;
+      } finally {
+        syncing = false;
+        if (alive && syncKey() !== lastSync) void refresh();
+      }
+    };
 
     const tick = () => {
-      if (!alive || !effect) return;
+      if (!alive) return;
+      if (syncKey() !== lastSync) void refresh();
+      if (!effect) return;
       effect.emit = playing;
       if (playing) effect.update(Math.min(0.05, app.ticker.deltaMS * 0.001));
       onCount?.(effect.particleCount);
@@ -52,97 +218,94 @@
         return;
       }
       host.appendChild(app.canvas);
-
-      const brush = new Graphics()
-        .circle(16, 16, 14)
-        .fill(0xffffff)
-        .rect(40, 4, 24, 24)
-        .fill(0xffffff)
-        .poly([80, 4, 92, 16, 80, 28, 68, 16])
-        .fill(0xffffff)
-        .star(112, 16, 5, 14, 6)
-        .fill(0xffffff)
-        .ellipse(144, 16, 12, 14)
-        .fill(0xffd56a)
-        .ellipse(176, 16, 8, 14)
-        .fill(0xffd56a)
-        .ellipse(208, 16, 4, 14)
-        .fill(0xffd56a)
-        .ellipse(240, 16, 8, 14)
-        .fill(0xffe7a3);
-      atlas = app.renderer.generateTexture({
-        target: brush,
-        frame: new Rectangle(0, 0, FRAME * 8, FRAME),
-        resolution: 1,
+      if (!placed) {
+        originX = app.screen.width / 2;
+        originY = app.screen.height * 0.62;
+        placed = true;
+      }
+      const measure = () => {
+        stageWidth = Math.round(host.clientWidth);
+        stageHeight = Math.round(host.clientHeight);
+      };
+      measure();
+      app.renderer.on("resize", () => {
+        place();
+        measure();
       });
-      brush.destroy();
-
-      const frames = {
-        circle: slice(atlas.source, 0),
-        square: slice(atlas.source, 1),
-        diamond: slice(atlas.source, 2),
-        star: slice(atlas.source, 3),
-        coin0: slice(atlas.source, 4),
-        coin1: slice(atlas.source, 5),
-        coin2: slice(atlas.source, 6),
-        coin3: slice(atlas.source, 7),
-      };
-
-      const place = () => {
-        if (!effect) return;
-        effect.view.position.set(app.screen.width / 2, app.screen.height * 0.62);
-      };
-
-      const boot = () => {
-        effect?.destroy();
-        try {
-          effect = new ParticleEffect({
-            texture: frames.circle,
-            frames,
-            config,
-            autoUpdate: false,
-            emit: playing,
-          });
-          app.stage.addChild(effect.view);
-          place();
-          onError?.("");
-        } catch (error) {
-          effect = undefined;
-          onError?.(error instanceof Error ? error.message : "Preview failed");
-        }
-      };
-
-      boot();
-      app.renderer.on("resize", place);
-      observer = new ResizeObserver(() => app.queueResize());
+      observer = new ResizeObserver(() => {
+        app.queueResize();
+        measure();
+      });
       observer.observe(host);
       app.ticker.add(tick);
-
       host.onclick = (event) => {
-        if (!effect) return;
-        const rect = app.canvas.getBoundingClientRect();
-        effect.view.position.set(event.clientX - rect.left, event.clientY - rect.top);
+        const rect = host.getBoundingClientRect();
+        originX = event.clientX - rect.left;
+        originY = event.clientY - rect.top;
+        effect?.view.position.set(originX, originY);
       };
+      host.onwheel = (event) => {
+        event.preventDefault();
+        setZoom(zoom * (event.deltaY > 0 ? 0.9 : 1.1));
+      };
+      resolveReady?.();
+      void refresh();
     };
 
     void start();
 
     return () => {
       alive = false;
+      generation += 1;
+      scaleView = undefined;
       observer?.disconnect();
+      host.onwheel = null;
+      host.onclick = null;
       if (app.renderer) app.ticker.remove(tick);
       effect?.destroy();
       if (app.renderer) app.destroy(true);
-      atlas?.destroy(true);
+      clearTextures();
     };
   }
 </script>
 
-{#key `${restartKey}:${JSON.stringify(config)}`}
+<div class="wrap" {@attach captureWrap}>
   <div class="stage" {@attach mountStage}></div>
-{/key}
+  {#if placed && showGizmos}
+    <SpawnGizmo
+      {originX}
+      {originY}
+      {zoom}
+      shape={spawn}
+      host={wrapEl}
+      onChange={(next) => onSpawn?.(next)}
+    />
+  {/if}
+  {#if stageWidth && stageHeight}
+    <code class="size">{stageWidth}×{stageHeight}</code>
+  {/if}
+  <div class="zoom">
+    <button type="button" title="Zoom out" aria-label="Zoom out" onclick={() => setZoom(zoom / 1.2)}>
+      <ZoomOut size={14} />
+    </button>
+    <button type="button" title="Reset zoom" aria-label="Reset zoom" onclick={() => setZoom(1)}>
+      <Maximize2 size={14} />
+    </button>
+    <button type="button" title="Zoom in" aria-label="Zoom in" onclick={() => setZoom(zoom * 1.2)}>
+      <ZoomIn size={14} />
+    </button>
+    <code>{Math.round(zoom * 100)}%</code>
+  </div>
+</div>
 
 <style>
+  .wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+
   .stage {
     width: 100%;
     height: 100%;
@@ -153,5 +316,58 @@
     display: block;
     width: 100%;
     height: 100%;
+  }
+
+  .size {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    z-index: 3;
+    padding: 0.2rem 0.4rem;
+    border: 1px solid #354052;
+    border-radius: 6px;
+    background: #1b1e25cc;
+    color: #9db0c9;
+    font-size: 11px;
+    pointer-events: none;
+  }
+
+  .zoom {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.2rem;
+    border: 1px solid #354052;
+    border-radius: 6px;
+    background: #1b1e25cc;
+  }
+
+  .zoom button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: #e1e8f4;
+    cursor: pointer;
+  }
+
+  .zoom button:hover {
+    background: #2a3344;
+  }
+
+  .zoom code {
+    min-width: 2.6rem;
+    color: #9db0c9;
+    font-size: 11px;
+    text-align: center;
   }
 </style>

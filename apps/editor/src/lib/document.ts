@@ -1,14 +1,24 @@
 import {
   checkEffect,
   defaultEmitter,
+  getPreset,
   isEffectConfig,
   normalizeEffect,
   type EffectConfig,
   type EffectLink,
+  type EmitterConfig,
   type EventKind,
   type GraphEffectConfig,
+  type PresetName,
 } from "@pixi-fx/particles";
-import type { EditorDocument, EditorNodeLayout, PreviewMode } from "./types";
+import { defaultAssets, normalizeAssets } from "./assets";
+import type {
+  EditorDocument,
+  EditorNodeLayout,
+  EmitterClipboard,
+  FlowPoint,
+  PreviewMode,
+} from "./types";
 
 function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
@@ -40,6 +50,7 @@ export function createEmptyDocument(): EditorDocument {
       links: [],
     },
     layout: [{ id: "emitter", x: 120, y: 120, label: "Emitter" }],
+    assets: defaultAssets(),
   };
 }
 
@@ -64,6 +75,7 @@ export function documentFromRuntime(config: EffectConfig): EditorDocument {
     name: graph.name,
     effect,
     layout: layoutFor(effect.nodes),
+    assets: defaultAssets(),
   };
 }
 
@@ -73,6 +85,7 @@ export function documentFromUnknown(value: unknown): EditorDocument {
     return {
       ...clone(value),
       layout: layoutFor(value.effect.nodes, value.layout),
+      assets: normalizeAssets(value.assets),
     };
   }
   if (isEffectConfig(value)) return documentFromRuntime(value);
@@ -122,16 +135,121 @@ export function nextNodeId(document: EditorDocument) {
   return id;
 }
 
-export function addEmitter(document: EditorDocument) {
+export function addEmitter(
+  document: EditorDocument,
+  placement: {
+    x?: number;
+    y?: number;
+    emitter?: EmitterConfig;
+    label?: string;
+  } = {},
+) {
   const id = nextNodeId(document);
-  document.effect.nodes.push({ id, emitter: clone(defaultEmitter) });
+  document.effect.nodes.push({
+    id,
+    emitter: clone(placement.emitter ?? defaultEmitter),
+  });
   document.layout.push({
     id,
-    x: 160 + document.effect.nodes.length * 40,
-    y: 140 + document.effect.nodes.length * 30,
-    label: id,
+    x: placement.x ?? 160 + document.effect.nodes.length * 40,
+    y: placement.y ?? 140 + document.effect.nodes.length * 30,
+    label: placement.label ?? id,
   });
   return id;
+}
+
+function nodeById(document: EditorDocument, id: string) {
+  const node = document.effect.nodes.find((item) => item.id === id);
+  if (!node) throw new Error("Emitter not found");
+  return node;
+}
+
+function layoutById(document: EditorDocument, id: string) {
+  return document.layout.find((item) => item.id === id);
+}
+
+function copyLabel(label: string) {
+  return label.endsWith(" copy") ? label : `${label} copy`;
+}
+
+function titleFromId(id: string) {
+  return id
+    .split(/[-_]/)
+    .filter(Boolean)
+    .map((part) => part[0].toUpperCase() + part.slice(1))
+    .join(" ");
+}
+
+export function copyEmitter(document: EditorDocument, id: string): EmitterClipboard {
+  const node = nodeById(document, id);
+  return {
+    kind: "particle-emitter",
+    label: layoutById(document, id)?.label ?? id,
+    emitter: clone(node.emitter),
+  };
+}
+
+export function pasteEmitter(
+  document: EditorDocument,
+  clip: EmitterClipboard,
+  position?: FlowPoint,
+) {
+  return addEmitter(document, {
+    x: position?.x,
+    y: position?.y,
+    emitter: clip.emitter,
+    label: copyLabel(clip.label),
+  });
+}
+
+export function duplicateEmitter(document: EditorDocument, id: string) {
+  const layout = layoutById(document, id);
+  return pasteEmitter(document, copyEmitter(document, id), {
+    x: (layout?.x ?? 80) + 40,
+    y: (layout?.y ?? 80) + 40,
+  });
+}
+
+export function addPreset(
+  document: EditorDocument,
+  name: PresetName,
+  origin: FlowPoint,
+) {
+  const graph = normalizeEffect(getPreset(name));
+  const snapshot = {
+    nodes: clone(document.effect.nodes),
+    links: clone(document.effect.links ?? []),
+    layout: clone(document.layout),
+  };
+  try {
+    const ids = new Map<string, string>();
+    const created: string[] = [];
+    graph.nodes.forEach((node, index) => {
+      const id = addEmitter(document, {
+        x: origin.x + index * 280,
+        y: origin.y,
+        emitter: node.emitter,
+        label: graph.nodes.length === 1 ? graph.name : titleFromId(node.id),
+      });
+      ids.set(node.id, id);
+      created.push(id);
+    });
+    const links = [...(document.effect.links ?? [])];
+    for (const link of graph.links) {
+      const from = ids.get(link.from);
+      const to = ids.get(link.to);
+      if (!from || !to) continue;
+      links.push({ ...clone(link), from, to });
+    }
+    document.effect.links = links;
+    checkEffect(toRuntimeEffect(document));
+    return created;
+  } catch (error) {
+    document.effect.nodes = snapshot.nodes;
+    document.effect.links = snapshot.links;
+    document.layout = snapshot.layout;
+    throw error;
+  }
 }
 
 export function removeNodes(document: EditorDocument, ids: string[]) {

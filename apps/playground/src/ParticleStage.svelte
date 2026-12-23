@@ -1,19 +1,19 @@
 <script lang="ts">
   import { Application, Graphics, Rectangle, Texture } from "pixi.js";
-  import {
-    ParticleEffect,
-    getPreset,
-    type PresetName,
-  } from "@pixi-fx/particles";
+  import { ParticleEffect, type EffectConfig } from "@pixi-fx/particles";
 
   let {
-    preset,
+    config,
     playing,
+    restartKey,
     onCount,
+    onError,
   }: {
-    preset: PresetName;
+    config: EffectConfig;
     playing: boolean;
+    restartKey: number;
     onCount?: (count: number) => void;
+    onError?: (message: string) => void;
   } = $props();
 
   const FRAME = 32;
@@ -30,9 +30,12 @@
     let effect: ParticleEffect | undefined;
     let atlas: Texture | undefined;
     let alive = true;
+    let observer: ResizeObserver | undefined;
+    const once = /explosion|firework/i.test(config.name ?? "");
+    const snow = /snow/i.test(config.name ?? "");
+
     const tick = () => {
       if (!alive || !effect) return;
-      const once = preset === "explosion" || preset === "firework";
       effect.emit = playing && !once ? true : effect.emit;
       if (playing) effect.update(Math.min(0.05, app.ticker.deltaMS * 0.001));
       onCount?.(effect.particleCount);
@@ -86,41 +89,46 @@
         coin2: slice(atlas.source, 6),
         coin3: slice(atlas.source, 7),
       };
-      const texture = frames.circle;
 
       const place = () => {
         if (!effect) return;
-        const snow = preset === "snow";
-        const burst = preset === "explosion" || preset === "firework";
+        const burst = once;
         effect.view.position.set(
           app.screen.width / 2,
-          snow ? 24 : burst ? app.screen.height * (preset === "firework" ? 0.78 : 0.5) : app.screen.height * 0.72,
+          snow ? 24 : burst ? app.screen.height * (/firework/i.test(config.name ?? "") ? 0.78 : 0.5) : app.screen.height * 0.72,
         );
       };
 
       const boot = () => {
         effect?.destroy();
-        effect = new ParticleEffect({
-          texture,
-          frames,
-          config: getPreset(preset),
-          autoUpdate: false,
-          emit: playing,
-        });
-        app.stage.addChild(effect.view);
-        place();
+        try {
+          effect = new ParticleEffect({
+            texture: frames.circle,
+            frames,
+            config,
+            autoUpdate: false,
+            emit: playing,
+          });
+          app.stage.addChild(effect.view);
+          place();
+          onError?.("");
+        } catch (error) {
+          effect = undefined;
+          onError?.(error instanceof Error ? error.message : "Preview failed");
+        }
       };
 
       boot();
       app.renderer.on("resize", place);
-
+      observer = new ResizeObserver(() => app.queueResize());
+      observer.observe(host);
       app.ticker.add(tick);
 
       host.onclick = (event) => {
         if (!effect) return;
         const rect = app.canvas.getBoundingClientRect();
         effect.view.position.set(event.clientX - rect.left, event.clientY - rect.top);
-        if (preset === "explosion" || preset === "firework") {
+        if (once) {
           effect.reset();
           effect.emit = true;
         }
@@ -131,6 +139,7 @@
 
     return () => {
       alive = false;
+      observer?.disconnect();
       if (app.renderer) app.ticker.remove(tick);
       effect?.destroy();
       if (app.renderer) app.destroy(true);
@@ -139,7 +148,9 @@
   }
 </script>
 
-<div class="stage" {@attach mountStage}></div>
+{#key `${restartKey}:${JSON.stringify(config)}`}
+  <div class="stage" {@attach mountStage}></div>
+{/key}
 
 <style>
   .stage {

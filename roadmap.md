@@ -112,7 +112,7 @@ Completed.
 - Import and export editor documents and runtime JSON.
 - Keep the playground and editor as separate Vite apps.
 - Connect emitters from birth, death, interval, lifetime, and trigger ports.
-- Preview the effect in a floating, resizable window.
+- Preview the effect in a floating, resizable window, or dock it around the canvas.
 
 ### v0.7 · Playground and editor hosting
 

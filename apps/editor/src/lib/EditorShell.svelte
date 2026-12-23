@@ -4,11 +4,17 @@
     Eye,
     FileJson,
     GripVertical,
+    PanelBottom,
+    PanelLeft,
+    PanelRight,
+    PanelTop,
     Pause,
+    PictureInPicture2,
     Play,
     Plus,
     RotateCcw,
     Upload,
+    X,
   } from "@lucide/svelte";
   import { getPreset, presets, type EventKind, type PresetName } from "@pixi-fx/particles";
   import type { Connection, Edge, Node } from "@xyflow/svelte";
@@ -19,20 +25,41 @@
   import {
     addEmitter,
     addLink,
+    addPreset,
     applyNodePositions,
+    copyEmitter,
     createEmptyDocument,
     documentFromRuntime,
     documentFromUnknown,
     downloadJson,
+    duplicateEmitter,
+    pasteEmitter,
     previewConfig,
     removeLinks,
     removeNodes,
     toRuntimeEffect,
   } from "./document";
   import { edgesFromDocument, nodesFromDocument, type EmitterNodeData } from "./flow";
-  import type { EditorDocument, PreviewMode } from "./types";
+  import { normalizeAssets } from "./assets";
+  import { readSpawn, spawnBehavior, writeSpawn, type SpawnShape } from "./spawnShape";
+  import {
+    loadLayoutPrefs,
+    saveLayoutPrefs,
+    type PreviewPlace,
+  } from "./layoutPrefs";
+  import type {
+    EditorDocument,
+    EmitterClipboard,
+    FlowPoint,
+    PreviewMode,
+    PreviewTab,
+  } from "./types";
 
   let { title = "Particle Editor" }: { title?: string } = $props();
+
+  const INSPECTOR_MIN = 320;
+  const INSPECTOR_MAX = 800;
+  const savedLayout = loadLayoutPrefs();
 
   let document = $state<EditorDocument>(createEmptyDocument());
   let selectedNodeId = $state<string | null>("emitter");
@@ -40,7 +67,10 @@
   let focusedBehavior = $state<string | null>(null);
   let focusKey = $state(0);
   let previewMode = $state<PreviewMode>("graph");
-  let previewOpen = $state(true);
+  let previewTab = $state<PreviewTab>("preview");
+  let showGizmos = $state(true);
+  let previewOpen = $state(savedLayout.previewOpen);
+  let previewPlace = $state<PreviewPlace>(savedLayout.previewPlace);
   let playing = $state(true);
   let restartKey = $state(0);
   let count = $state(0);
@@ -49,15 +79,36 @@
   let nodes = $state.raw<Node<EmitterNodeData>[]>([]);
   let edges = $state.raw<Edge[]>([]);
   let fileInput: HTMLInputElement | undefined;
-  let inspectorDock = $state<"left" | "right">("right");
-  let inspectorWidth = $state(320);
+  let bodyEl: HTMLDivElement | undefined;
+  let workspaceEl: HTMLDivElement | undefined;
+  let inspectorDock = $state<"left" | "right">(savedLayout.inspectorDock);
+  let inspectorWidth = $state(
+    typeof window === "undefined"
+      ? savedLayout.inspectorWidth
+      : clampInspectorWidth(savedLayout.inspectorWidth),
+  );
+  let previewSize = $state(savedLayout.previewSize);
+  let floatLeft = $state(savedLayout.float.left);
+  let floatTop = $state(savedLayout.float.top);
+  let floatWidth = $state(savedLayout.float.width);
+  let floatHeight = $state(savedLayout.float.height);
+  let floatCollapsed = $state(savedLayout.float.collapsed);
   let docking = $state(false);
+  let clipboard = $state<EmitterClipboard | null>(null);
 
-  const INSPECTOR_MIN = 320;
-  const INSPECTOR_MAX = 800;
   const presetNames = Object.keys(presets) as PresetName[];
   const preview = $derived(previewConfig(document, previewMode, selectedNodeId));
+  const runtimeJson = $derived(JSON.stringify(toRuntimeEffect(document), null, 2));
+  const spawnNode = $derived(
+    document.effect.nodes.find((item) => item.id === selectedNodeId) ??
+      document.effect.nodes[0],
+  );
+  const spawn = $derived(readSpawn(spawnBehavior(spawnNode?.emitter.behaviors ?? [])));
+  const previewDocked = $derived(previewOpen && previewPlace !== "float");
+  const previewSide = $derived(previewPlace === "left" || previewPlace === "right");
   const events = new Set<EventKind>(["birth", "death", "interval", "lifetime", "trigger"]);
+  const presetChoices = presetNames.map((id) => ({ id, name: presets[id].name }));
+  const canDeleteNode = $derived(document.effect.nodes.length > 1);
 
   function syncFlow() {
     nodes = nodesFromDocument(document, selectedNodeId);
@@ -72,6 +123,7 @@
 
   function loadDocument(next: EditorDocument) {
     document = next;
+    document.assets = normalizeAssets(next.assets);
     selectedNodeId = next.effect.nodes[0]?.id ?? null;
     selectedEdgeId = null;
     focusedBehavior = null;
@@ -142,6 +194,41 @@
     };
   }
 
+  function captureBody(node: HTMLDivElement) {
+    bodyEl = node;
+    return () => {
+      bodyEl = undefined;
+    };
+  }
+
+  function persistLayout() {
+    saveLayoutPrefs({
+      inspectorDock,
+      inspectorWidth,
+      previewOpen,
+      previewPlace,
+      previewSize,
+      float: {
+        left: floatLeft,
+        top: floatTop,
+        width: floatWidth,
+        height: floatHeight,
+        collapsed: floatCollapsed,
+      },
+    });
+  }
+
+  function captureWorkspace(node: HTMLDivElement) {
+    workspaceEl = node;
+    if (previewPlace !== "float") {
+      previewSize = clampPreviewSize(previewSize, previewPlace);
+      persistLayout();
+    }
+    return () => {
+      workspaceEl = undefined;
+    };
+  }
+
   function clampInspectorWidth(width: number) {
     const max = Math.min(INSPECTOR_MAX, Math.max(INSPECTOR_MIN, window.innerWidth - 360));
     return Math.max(INSPECTOR_MIN, Math.min(width, max));
@@ -157,6 +244,7 @@
       inspectorWidth = clampInspectorWidth(startWidth + delta);
     };
     const onUp = () => {
+      persistLayout();
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
     };
@@ -173,11 +261,80 @@
     };
     const onUp = () => {
       docking = false;
+      persistLayout();
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
     };
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
+  }
+
+  function workspaceRect() {
+    return (workspaceEl ?? bodyEl)?.getBoundingClientRect();
+  }
+
+  function defaultPreviewSize(place: PreviewPlace) {
+    const rect = workspaceRect();
+    if (!rect) return place === "top" || place === "bottom" ? 280 : 360;
+    return Math.round((place === "top" || place === "bottom" ? rect.height : rect.width) / 2);
+  }
+
+  function clampPreviewSize(size: number, place: PreviewPlace) {
+    const rect = workspaceRect();
+    const span = rect ? (place === "top" || place === "bottom" ? rect.height : rect.width) : 800;
+    return Math.max(180, Math.min(size, Math.max(180, span - 180)));
+  }
+
+  function placePreview(place: PreviewPlace) {
+    const layoutChanged = !previewOpen || previewPlace !== place;
+    if (place !== "float" && (previewPlace === "float" || previewSide !== (place === "left" || place === "right")))
+      previewSize = defaultPreviewSize(place);
+    previewPlace = place;
+    previewOpen = true;
+    persistLayout();
+    if (layoutChanged) fitKey += 1;
+  }
+
+  function openPreview() {
+    if (previewOpen) return;
+    previewOpen = true;
+    persistLayout();
+    fitKey += 1;
+  }
+
+  function closePreview() {
+    if (!previewOpen) return;
+    previewOpen = false;
+    persistLayout();
+    fitKey += 1;
+  }
+
+  function startPreviewResize(event: PointerEvent) {
+    if (event.button !== 0 || previewPlace === "float") return;
+    event.preventDefault();
+    const vertical = previewPlace === "left" || previewPlace === "right";
+    const start = vertical ? event.clientX : event.clientY;
+    const startSize = previewSize;
+    const onMove = (next: PointerEvent) => {
+      const delta = vertical ? next.clientX - start : next.clientY - start;
+      const signed =
+        previewPlace === "left" || previewPlace === "top" ? startSize + delta : startSize - delta;
+      previewSize = clampPreviewSize(signed, previewPlace);
+    };
+    const onUp = () => {
+      persistLayout();
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  }
+
+  function updateSpawn(shape: SpawnShape) {
+    const behavior = spawnBehavior(spawnNode?.emitter.behaviors ?? []);
+    if (!behavior) return;
+    writeSpawn(behavior, shape);
+    changed();
   }
 
   function focusBehavior(nodeId: string, behaviorType: string) {
@@ -188,14 +345,247 @@
     syncFlow();
   }
 
+  function selectEmitter(id: string) {
+    selectedNodeId = id;
+    selectedEdgeId = null;
+    focusedBehavior = null;
+    syncFlow();
+  }
+
+  function placeCreated(id: string) {
+    selectedNodeId = id;
+    selectedEdgeId = null;
+    focusedBehavior = null;
+    changed();
+  }
+
+  function addEmitterAt(position?: FlowPoint) {
+    placeCreated(addEmitter(document, position ?? {}));
+  }
+
+  function addPresetAt(name: PresetName, position: FlowPoint) {
+    try {
+      const created = addPreset(document, name, position);
+      placeCreated(created[0] ?? document.effect.nodes[0].id);
+    } catch (cause) {
+      error = cause instanceof Error ? cause.message : "Could not add preset";
+      syncFlow();
+    }
+  }
+
+  function copySelected(id = selectedNodeId) {
+    if (!id) return;
+    clipboard = copyEmitter(document, id);
+  }
+
+  function pasteAt(position?: FlowPoint) {
+    if (!clipboard) return;
+    placeCreated(pasteEmitter(document, clipboard, position));
+  }
+
+  function duplicateSelected(id = selectedNodeId) {
+    if (!id) return;
+    clipboard = copyEmitter(document, id);
+    placeCreated(duplicateEmitter(document, id));
+  }
+
+  function deleteSelected(id = selectedNodeId) {
+    if (!id) return;
+    if (!beforeDelete({ nodes: [{ id } as Node], edges: [] })) return;
+    deleted({ nodes: [{ id } as Node], edges: [] });
+  }
+
+  function cutSelected(id = selectedNodeId) {
+    if (!id) return;
+    copySelected(id);
+    deleteSelected(id);
+  }
+
+  function isTypingTarget(target: EventTarget | null) {
+    return (
+      target instanceof HTMLElement &&
+      Boolean(target.closest("input, textarea, select, [contenteditable='true']"))
+    );
+  }
+
+  function onEditorKey(event: KeyboardEvent) {
+    if (isTypingTarget(event.target)) return;
+    const key = event.key.toLowerCase();
+    if (!(event.ctrlKey || event.metaKey)) return;
+    if (key === "c" && selectedNodeId) {
+      event.preventDefault();
+      copySelected(selectedNodeId);
+    } else if (key === "v" && clipboard) {
+      event.preventDefault();
+      pasteAt();
+    } else if (key === "d" && selectedNodeId) {
+      event.preventDefault();
+      duplicateSelected(selectedNodeId);
+    } else if (key === "x" && selectedNodeId) {
+      event.preventDefault();
+      cutSelected(selectedNodeId);
+    }
+  }
+
   syncFlow();
 </script>
 
 <svelte:window
   onresize={() => {
     inspectorWidth = clampInspectorWidth(inspectorWidth);
+    if (previewPlace !== "float") {
+      previewSize = clampPreviewSize(previewSize, previewPlace);
+    }
+    persistLayout();
   }}
+  onkeydown={onEditorKey}
 />
+
+{#snippet previewBody()}
+  <div class="preview">
+    <div class="preview-toolbar">
+      <label class="check">
+        <input type="checkbox" bind:checked={showGizmos} />
+        Show gizmos
+      </label>
+      {#if previewTab === "preview"}
+        <span class="sep"></span>
+        <button type="button" class={{ active: previewMode === "graph" }} onclick={() => (previewMode = "graph")}>
+          Graph
+        </button>
+        <button
+          type="button"
+          class={{ active: previewMode === "selected" }}
+          onclick={() => (previewMode = "selected")}
+        >
+          Solo
+        </button>
+        <code>{count} live</code>
+        <button
+          class="icon"
+          type="button"
+          title={playing ? "Pause" : "Play"}
+          aria-label={playing ? "Pause" : "Play"}
+          onclick={() => (playing = !playing)}
+        >
+          {#if playing}
+            <Pause size={15} />
+          {:else}
+            <Play size={15} />
+          {/if}
+        </button>
+        <button
+          class="icon"
+          type="button"
+          title="Restart"
+          aria-label="Restart"
+          onclick={() => {
+            playing = true;
+            restartKey += 1;
+          }}
+        >
+          <RotateCcw size={15} />
+        </button>
+      {/if}
+      {#if previewDocked}
+        <div class="dock-actions">
+          <button
+            class={["icon", { active: previewPlace === "left" }]}
+            type="button"
+            title="Dock preview left"
+            aria-label="Dock preview left"
+            onclick={() => placePreview("left")}
+          >
+            <PanelLeft size={15} />
+          </button>
+          <button
+            class={["icon", { active: previewPlace === "right" }]}
+            type="button"
+            title="Dock preview right"
+            aria-label="Dock preview right"
+            onclick={() => placePreview("right")}
+          >
+            <PanelRight size={15} />
+          </button>
+          <button
+            class={["icon", { active: previewPlace === "top" }]}
+            type="button"
+            title="Dock preview top"
+            aria-label="Dock preview top"
+            onclick={() => placePreview("top")}
+          >
+            <PanelTop size={15} />
+          </button>
+          <button
+            class={["icon", { active: previewPlace === "bottom" }]}
+            type="button"
+            title="Dock preview bottom"
+            aria-label="Dock preview bottom"
+            onclick={() => placePreview("bottom")}
+          >
+            <PanelBottom size={15} />
+          </button>
+          <button
+            class="icon"
+            type="button"
+            title="Float preview"
+            aria-label="Float preview"
+            onclick={() => placePreview("float")}
+          >
+            <PictureInPicture2 size={15} />
+          </button>
+          <button
+            class="icon"
+            type="button"
+            title="Close preview"
+            aria-label="Close preview"
+            onclick={closePreview}
+          >
+            <X size={15} />
+          </button>
+        </div>
+      {/if}
+    </div>
+    <div class="preview-tabs" role="tablist" aria-label="Preview panels">
+      <button
+        type="button"
+        role="tab"
+        aria-selected={previewTab === "preview"}
+        class={{ active: previewTab === "preview" }}
+        onclick={() => (previewTab = "preview")}
+      >
+        Preview
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={previewTab === "json"}
+        class={{ active: previewTab === "json" }}
+        onclick={() => (previewTab = "json")}
+      >
+        Runtime JSON
+      </button>
+    </div>
+    <div class="preview-content" role="tabpanel">
+      <div class="preview-live" hidden={previewTab !== "preview"}>
+        <PreviewStage
+          config={preview}
+          assets={document.assets}
+          {playing}
+          {restartKey}
+          {spawn}
+          {showGizmos}
+          onCount={(value) => (count = value)}
+          onError={(message) => (error = message)}
+          onSpawn={updateSpawn}
+        />
+      </div>
+      {#if previewTab === "json"}
+        <pre class="runtime-json">{runtimeJson}</pre>
+      {/if}
+    </div>
+  </div>
+{/snippet}
 
 <section class="shell">
   <header>
@@ -209,51 +599,8 @@
         changed();
       }}
     />
-    <span class="sep"></span>
-    <button
-      type="button"
-      onclick={() => {
-        selectedNodeId = addEmitter(document);
-        selectedEdgeId = null;
-        focusedBehavior = null;
-        fitKey += 1;
-        changed();
-      }}
-    >
-      <Plus size={15} />
-      Add emitter
-    </button>
-    <select
-      onchange={(event) => {
-        const name = event.currentTarget.value as PresetName | "";
-        if (!name) return;
-        loadDocument(documentFromRuntime(getPreset(name)));
-        event.currentTarget.value = "";
-      }}
-    >
-      <option value="">Load preset</option>
-      {#each presetNames as name (name)}
-        <option value={name}>{presets[name].name}</option>
-      {/each}
-    </select>
-    <span class="sep"></span>
-    <button type="button" onclick={() => fileInput?.click()}>
-      <Upload size={15} />
-      Import
-    </button>
-    <button type="button" onclick={() => downloadJson(`${document.name}.editor.json`, document)}>
-      <FileJson size={15} />
-      Export editor
-    </button>
-    <button
-      type="button"
-      onclick={() => downloadJson(`${document.name}.json`, toRuntimeEffect(document))}
-    >
-      <Download size={15} />
-      Export runtime
-    </button>
     <span class="grow"></span>
-    <button type="button" class="preview-toggle" onclick={() => (previewOpen = true)}>
+    <button type="button" class="preview-toggle" onclick={openPreview}>
       <Eye size={15} />
       Preview
     </button>
@@ -271,32 +618,96 @@
   {/if}
 
   <div
-    class={["body", { "dock-left": inspectorDock === "left", docking }]}
+    {@attach captureBody}
+    class={[
+      "body",
+      {
+        "dock-left": inspectorDock === "left",
+        docking,
+      },
+    ]}
     style:--inspector-width="{inspectorWidth}px"
+    style:--preview-size="{previewSize}px"
   >
     {#snippet canvas()}
-      <GraphCanvas
-        bind:nodes
-        bind:edges
-        onConnect={connect}
-        onDelete={deleted}
-        onBeforeDelete={beforeDelete}
-        onSelection={({ nodes: nextNodes, edges: nextEdges }) => {
-          const nextEdgeId = nextEdges[0]?.id ?? null;
-          const nextNodeId = nextEdges.length ? null : (nextNodes[0]?.id ?? selectedNodeId);
-          if (nextNodeId !== selectedNodeId || nextEdgeId) focusedBehavior = null;
-          selectedEdgeId = nextEdgeId;
-          selectedNodeId = nextNodeId;
-        }}
-        onFocusBehavior={focusBehavior}
-        onMoveNodes={(moved) => {
-          applyNodePositions(
-            document,
-            moved.map((node) => ({ id: node.id, x: node.position.x, y: node.position.y })),
-          );
-        }}
-        {fitKey}
-      />
+      <div class="canvas-pane">
+        <div class="canvas-bar">
+          <button
+            type="button"
+            onclick={() => {
+              addEmitterAt();
+              fitKey += 1;
+            }}
+          >
+            <Plus size={15} />
+            Add emitter
+          </button>
+          <select
+            onchange={(event) => {
+              const name = event.currentTarget.value as PresetName | "";
+              if (!name) return;
+              loadDocument(documentFromRuntime(getPreset(name)));
+              event.currentTarget.value = "";
+            }}
+          >
+            <option value="">Load preset</option>
+            {#each presetNames as name (name)}
+              <option value={name}>{presets[name].name}</option>
+            {/each}
+          </select>
+          <span class="sep"></span>
+          <button type="button" onclick={() => fileInput?.click()}>
+            <Upload size={15} />
+            Import
+          </button>
+          <button type="button" onclick={() => downloadJson(`${document.name}.editor.json`, document)}>
+            <FileJson size={15} />
+            Export editor
+          </button>
+          <button
+            type="button"
+            onclick={() => downloadJson(`${document.name}.json`, toRuntimeEffect(document))}
+          >
+            <Download size={15} />
+            Export runtime
+          </button>
+        </div>
+        <div class="canvas-flow">
+        <GraphCanvas
+          bind:nodes
+          bind:edges
+          onConnect={connect}
+          onDelete={deleted}
+          onBeforeDelete={beforeDelete}
+          onSelection={({ nodes: nextNodes, edges: nextEdges }) => {
+            const nextEdgeId = nextEdges[0]?.id ?? null;
+            const nextNodeId = nextEdges.length ? null : (nextNodes[0]?.id ?? selectedNodeId);
+            if (nextNodeId !== selectedNodeId || nextEdgeId) focusedBehavior = null;
+            selectedEdgeId = nextEdgeId;
+            selectedNodeId = nextNodeId;
+          }}
+          onFocusBehavior={focusBehavior}
+          onSelectNode={selectEmitter}
+          onAddEmitter={addEmitterAt}
+          onAddPreset={addPresetAt}
+          onPaste={pasteAt}
+          onCopyNode={copySelected}
+          onDuplicateNode={duplicateSelected}
+          onCutNode={cutSelected}
+          onDeleteNode={deleteSelected}
+          canPaste={clipboard !== null}
+          {canDeleteNode}
+          presets={presetChoices}
+          onMoveNodes={(moved) => {
+            applyNodePositions(
+              document,
+              moved.map((node) => ({ id: node.id, x: node.position.x, y: node.position.y })),
+            );
+          }}
+          {fitKey}
+        />
+        </div>
+      </div>
     {/snippet}
     {#snippet inspector()}
       <div class="inspector-dock">
@@ -327,65 +738,119 @@
         />
       </div>
     {/snippet}
+    {#snippet previewPane()}
+      <div
+        class={[
+          "preview-dock",
+          {
+            left: previewPlace === "left",
+            right: previewPlace === "right",
+            top: previewPlace === "top",
+            bottom: previewPlace === "bottom",
+          },
+        ]}
+      >
+        {@render previewBody()}
+        <button
+          class="preview-resize"
+          type="button"
+          aria-label="Resize preview"
+          onpointerdown={startPreviewResize}
+        ></button>
+      </div>
+    {/snippet}
+    {#snippet workspace()}
+      <div
+        {@attach captureWorkspace}
+        class={["workspace", { "row-top": previewDocked && previewPlace === "top", "row-bottom": previewDocked && previewPlace === "bottom" }]}
+      >
+        {#if previewDocked && previewPlace === "top"}
+          {@render previewPane()}
+        {/if}
+        <div
+          class={[
+            "stage-row",
+            {
+              "col-left": previewDocked && previewPlace === "left",
+              "col-right": previewDocked && previewPlace === "right",
+            },
+          ]}
+        >
+          {#if previewDocked && previewPlace === "left"}
+            {@render previewPane()}
+          {/if}
+          {@render canvas()}
+          {#if previewDocked && previewPlace === "right"}
+            {@render previewPane()}
+          {/if}
+        </div>
+        {#if previewDocked && previewPlace === "bottom"}
+          {@render previewPane()}
+        {/if}
+      </div>
+    {/snippet}
     {#if inspectorDock === "left"}
       {@render inspector()}
-      {@render canvas()}
+      {@render workspace()}
     {:else}
-      {@render canvas()}
+      {@render workspace()}
       {@render inspector()}
     {/if}
   </div>
 </section>
 
-<FloatWindow title="Preview" bind:open={previewOpen}>
-  <div class="preview">
-    <div class="preview-bar">
-      <button type="button" class={{ active: previewMode === "graph" }} onclick={() => (previewMode = "graph")}>
-        Graph
+{#if previewOpen && previewPlace === "float"}
+  <FloatWindow
+    title="Preview"
+    bind:open={previewOpen}
+    bind:left={floatLeft}
+    bind:top={floatTop}
+    bind:width={floatWidth}
+    bind:height={floatHeight}
+    bind:collapsed={floatCollapsed}
+    onclose={() => {
+      persistLayout();
+      fitKey += 1;
+    }}
+    onchange={persistLayout}
+  >
+    {#snippet actions()}
+      <button
+        type="button"
+        title="Dock preview left"
+        aria-label="Dock preview left"
+        onclick={() => placePreview("left")}
+      >
+        <PanelLeft size={16} />
       </button>
       <button
         type="button"
-        class={{ active: previewMode === "selected" }}
-        onclick={() => (previewMode = "selected")}
+        title="Dock preview right"
+        aria-label="Dock preview right"
+        onclick={() => placePreview("right")}
       >
-        Solo
-      </button>
-      <code>{count} live</code>
-      <button
-        class="icon"
-        type="button"
-        title={playing ? "Pause" : "Play"}
-        aria-label={playing ? "Pause" : "Play"}
-        onclick={() => (playing = !playing)}
-      >
-        {#if playing}
-          <Pause size={15} />
-        {:else}
-          <Play size={15} />
-        {/if}
+        <PanelRight size={16} />
       </button>
       <button
-        class="icon"
         type="button"
-        title="Restart"
-        aria-label="Restart"
-        onclick={() => {
-          playing = true;
-          restartKey += 1;
-        }}
+        title="Dock preview top"
+        aria-label="Dock preview top"
+        onclick={() => placePreview("top")}
       >
-        <RotateCcw size={15} />
+        <PanelTop size={16} />
       </button>
-    </div>
-    <PreviewStage
-      config={preview}
-      {playing}
-      {restartKey}
-      onCount={(value) => (count = value)}
-      onError={(message) => (error = message)}
-    />
-  </div>
-</FloatWindow>
+      <button
+        type="button"
+        title="Dock preview bottom"
+        aria-label="Dock preview bottom"
+        onclick={() => placePreview("bottom")}
+      >
+        <PanelBottom size={16} />
+      </button>
+    {/snippet}
+    {@render previewBody()}
+  </FloatWindow>
+{/if}
 
 <style>
   .shell {
@@ -453,6 +918,70 @@
     cursor: grabbing;
   }
 
+  .workspace,
+  .stage-row,
+  .canvas-pane,
+  .canvas-flow {
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .workspace,
+  .stage-row {
+    height: 100%;
+  }
+
+  .canvas-pane {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    background: #10141c;
+  }
+
+  .canvas-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-width: 0;
+    height: 33px;
+    padding: 0 0.45rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-bottom: 1px solid #354052;
+    background: #1b1e25;
+  }
+
+  .canvas-flow {
+    height: 100%;
+  }
+
+  .workspace {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .workspace.row-top {
+    grid-template-rows: var(--preview-size) minmax(0, 1fr);
+  }
+
+  .workspace.row-bottom {
+    grid-template-rows: minmax(0, 1fr) var(--preview-size);
+  }
+
+  .stage-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .stage-row.col-left {
+    grid-template-columns: var(--preview-size) minmax(0, 1fr);
+  }
+
+  .stage-row.col-right {
+    grid-template-columns: minmax(0, 1fr) var(--preview-size);
+  }
+
   .inspector-dock {
     position: relative;
     display: grid;
@@ -460,6 +989,49 @@
     min-width: 0;
     min-height: 0;
     background: #1b1e25;
+  }
+
+  .preview-dock {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    background: #1b1e25;
+  }
+
+  .preview-dock.left {
+    border-right: 1px solid #354052;
+  }
+
+  .preview-dock.right {
+    border-left: 1px solid #354052;
+  }
+
+  .preview-dock.top {
+    border-bottom: 1px solid #354052;
+  }
+
+  .preview-dock.bottom {
+    border-top: 1px solid #354052;
+  }
+
+  .dock-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.15rem;
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+
+  .dock-actions .icon {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 auto;
   }
 
   .dock-bar {
@@ -484,30 +1056,101 @@
     cursor: grabbing;
   }
 
-  .resize {
+  .resize,
+  .preview-resize {
     position: absolute;
-    top: 0;
-    bottom: 0;
-    z-index: 2;
-    width: 6px;
+    z-index: 3;
+    height: auto;
     padding: 0;
     border: 0;
     border-radius: 0;
     background: transparent;
+    touch-action: none;
+  }
+
+  .resize {
+    top: 0;
+    bottom: 0;
+    width: 9px;
     cursor: ew-resize;
   }
 
   .body:not(.dock-left) .resize {
     left: 0;
+    transform: translateX(-4px);
   }
 
   .body.dock-left .resize {
     right: 0;
+    transform: translateX(4px);
   }
 
-  .resize:hover,
-  .resize:focus-visible {
-    background: #6ee6c655;
+  .preview-resize {
+    cursor: ew-resize;
+  }
+
+  .preview-dock.left .preview-resize,
+  .preview-dock.right .preview-resize {
+    top: 0;
+    bottom: 0;
+    width: 9px;
+  }
+
+  .preview-dock.left .preview-resize {
+    right: 0;
+    transform: translateX(4px);
+  }
+
+  .preview-dock.right .preview-resize {
+    left: 0;
+    transform: translateX(-4px);
+  }
+
+  .preview-dock.top .preview-resize,
+  .preview-dock.bottom .preview-resize {
+    left: 0;
+    right: 0;
+    height: 9px;
+    cursor: ns-resize;
+  }
+
+  .preview-dock.top .preview-resize {
+    bottom: 0;
+    transform: translateY(4px);
+  }
+
+  .preview-dock.bottom .preview-resize {
+    top: 0;
+    transform: translateY(-4px);
+  }
+
+  .resize::after,
+  .preview-resize::after {
+    content: "";
+    position: absolute;
+    border-radius: 3px;
+    background: #586276;
+  }
+
+  .resize::after {
+    inset: calc(50% - 15px) 3px;
+  }
+
+  .preview-dock.left .preview-resize::after,
+  .preview-dock.right .preview-resize::after {
+    inset: 8px 3px;
+  }
+
+  .preview-dock.top .preview-resize::after,
+  .preview-dock.bottom .preview-resize::after {
+    inset: 3px 8px;
+  }
+
+  .resize:hover::after,
+  .resize:focus-visible::after,
+  .preview-resize:hover::after,
+  .preview-resize:focus-visible::after {
+    background: #6ee6c6;
   }
 
   button,
@@ -570,21 +1213,108 @@
 
   .preview {
     display: grid;
-    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
     height: 100%;
+    min-width: 0;
+    min-height: 0;
   }
 
-  .preview-bar {
+  .preview-tabs {
     display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.4rem 0.55rem;
+    align-items: flex-end;
+    gap: 0.15rem;
+    min-width: 0;
+    padding: 0.3rem 0.45rem 0;
+    background: #171b24;
     border-bottom: 1px solid #2c3444;
   }
 
-  .preview-bar code {
-    margin-right: auto;
+  .preview-tabs button {
+    height: 28px;
+    padding: 0 0.7rem;
+    border: 1px solid transparent;
+    border-bottom: 0;
+    border-radius: 6px 6px 0 0;
+    background: transparent;
+    color: #9db0c9;
+  }
+
+  .preview-tabs button:hover {
+    background: #222836;
+    color: #e1e8f4;
+  }
+
+  .preview-tabs button.active {
+    margin-bottom: -1px;
+    border-color: #2c3444;
+    background: #0d1118;
+    color: #e1e8f4;
+  }
+
+  .preview-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-width: 0;
+    min-height: 36px;
+    padding: 0.15rem 0.4rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-bottom: 1px solid #2c3444;
+    background: #171b24;
+  }
+
+  .preview-toolbar .check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex: 0 0 auto;
+    color: #d5deec;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .preview-toolbar .dock-actions {
+    position: sticky;
+    right: 0;
+    padding-left: 0.35rem;
+    background: #171b24;
+  }
+
+  .preview-toolbar code {
+    flex: 0 0 auto;
     color: #9db0c9;
     font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .preview-content,
+  .preview-live {
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .preview-content {
+    position: relative;
+  }
+
+  .preview-live {
+    height: 100%;
+  }
+
+  .preview-live[hidden] {
+    display: none;
+  }
+
+  .runtime-json {
+    margin: 0;
+    height: 100%;
+    overflow: auto;
+    padding: 0.75rem 0.85rem;
+    background: #0d1118;
+    color: #d7e4f5;
+    font: 12.5px/1.5 Consolas, "Cascadia Code", monospace;
+    white-space: pre;
   }
 </style>

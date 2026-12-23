@@ -2,7 +2,11 @@
   import { Plus, Trash2 } from "@lucide/svelte";
   import { getBehaviorEditor, type Behavior, type Stop } from "@pixi-fx/particles";
 
-  let { behavior = $bindable(), onChange }: { behavior: Behavior; onChange: () => void } = $props();
+  let {
+    behavior = $bindable(),
+    frameNames = [],
+    onChange,
+  }: { behavior: Behavior; frameNames?: string[]; onChange: () => void } = $props();
 
   const editor = $derived(getBehaviorEditor(behavior.type));
   const record = $derived(behavior as Record<string, unknown>);
@@ -86,6 +90,19 @@
           />
           {field.label}
         </label>
+      {:else if field.kind === "string" && field.name === "frame" && frameNames.length}
+        <label>
+          {field.label}
+          <select
+            value={stringValue(field.name)}
+            onchange={(event) => setField(field.name, event.currentTarget.value)}
+          >
+            <option value="">Default</option>
+            {#each frameNames as name (name)}
+              <option value={name}>{name}</option>
+            {/each}
+          </select>
+        </label>
       {:else if field.kind === "string"}
         <label>
           {field.label}
@@ -107,6 +124,30 @@
             {/each}
           </select>
         </label>
+      {:else if field.kind === "stringList" && field.name === "frames" && frameNames.length}
+        <div class="frames">
+          <span>{field.label}</span>
+          <div>
+            {#each frameNames as name (name)}
+              <button
+                type="button"
+                class={{ active: Array.isArray(record[field.name]) && (record[field.name] as string[]).includes(name) }}
+                onclick={() => {
+                  const current = Array.isArray(record[field.name])
+                    ? [...(record[field.name] as string[])]
+                    : [];
+                  const next = current.includes(name)
+                    ? current.filter((item) => item !== name)
+                    : [...current, name];
+                  record[field.name] = next.length ? next : [name];
+                  onChange();
+                }}
+              >
+                {name}
+              </button>
+            {/each}
+          </div>
+        </div>
       {:else if field.kind === "stringList"}
         <label>
           {field.label}
@@ -261,5 +302,27 @@
 
   button.icon:hover {
     background: #2a3344;
+  }
+
+  .frames {
+    display: grid;
+    gap: 0.3rem;
+    color: #a5b3c8;
+  }
+
+  .frames div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  .frames button {
+    height: 24px;
+    padding: 0 0.45rem;
+  }
+
+  .frames button.active {
+    border-color: #6ee6c6;
+    background: #243044;
   }
 </style>
