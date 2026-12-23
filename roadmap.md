@@ -2,9 +2,9 @@
 
 This repository will ship a PixiJS 8 particle system and a visual editor. Runtime applications load a JSON effect. The editor authors that JSON. The playground plays configs through the runtime API.
 
-**Current milestone: v0.8 · First public release**
+**Current milestone: v0.8 · Open beta**
 
-**Next milestone: later work after the first npm publish**
+**Next milestone: first npm publish**
 
 ## Product goals
 
@@ -29,8 +29,8 @@ This repository will ship a PixiJS 8 particle system and a visual editor. Runtim
 | Textures | The host supplies `Texture` instances. Packages do not fetch URLs. |
 | Behaviors | Built-in and custom behaviors share one registry. JSON stays `{ type, ...fields }`. |
 | Language | Source, comments, UI copy, tests, and documentation are English. |
-| Git | Work lands on `dev`. `main` holds published versions. Each approved release is tagged. |
-| Hosting | Vercel will publish the playground and the editor as separate apps. Production follows `main`. Preview follows `dev`. |
+| Git | Work lands on `dev`. `main` holds tagged versions. Each approved release is tagged. |
+| Hosting | GitHub Pages and Vercel publish the playground and the editor as separate apps. Pages currently follows `dev`. |
 
 ## Layout
 
@@ -122,11 +122,14 @@ Completed.
 - Publish the current production apps from `dev` until `main` holds a tagged release.
 - Add a short authoring guide for community users.
 
-### v0.8 · First public release
+### v0.8 · Open beta
 
+In progress.
+
+- Tag `v0.8.0-beta.1` on `main` as the open beta.
+- Keep the npm package unpublished until the public name and schema freeze are confirmed.
 - Freeze the v1 JSON schema.
 - Publish the runtime package to npm.
-- Tag the release on `main`.
 - Document versioning, changelog, and upgrade notes.
 
 ## Later

@@ -4,7 +4,7 @@
 
 ## Install
 
-The package is not published yet. Inside this repository, import it from the workspace:
+The package is in open beta and is not published to npm yet. Inside this repository, import it from the workspace:
 
 ```ts
 import { ParticleEffect, getPreset } from "@pixi-fx/particles";

@@ -2,10 +2,15 @@
 
 ## Unreleased
 
+## 0.8.0-beta.1
+
+Open beta. The npm package is not published yet.
+
 - Host the playground and editor as separate apps.
 - Publish the playground and editor to GitHub Pages.
 - Add a searchable grouped preset picker to the playground.
 - Load the `particle-vfx` multi-pack atlas in built-in presets.
+- Keep the runtime, playground, and editor on the same open beta version.
 
 ## 0.6.0
 

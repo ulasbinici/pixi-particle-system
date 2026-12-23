@@ -14,7 +14,7 @@ See [roadmap.md](roadmap.md) for milestones and locked decisions.
 | `apps/playground` | private | Play presets and exported JSON through the runtime API. |
 | `apps/editor` | private | Author emitters, behaviors, and event graphs, then export JSON. |
 
-The runtime package name is temporary until the first npm publish. The editor is an app, not a published package.
+The current version is `0.8.0-beta.1` open beta. The runtime package name is temporary until the first npm publish. The editor is an app, not a published package.
 
 ## Requirements
 
@@ -64,8 +64,8 @@ Open the editor to build a graph, preview it in a floating window or docked arou
 
 ## Git
 
-Work lands on `dev`. `main` holds published versions. Each approved release is tagged.
+Work lands on `dev`. `main` holds tagged versions. Each approved release is tagged. The current tag is `v0.8.0-beta.1`.
 
 ## Status
 
-The runtime can play single emitters and event graphs. The editor app can author those graphs and export JSON. Hosted playground and editor builds are listed above. The npm package is not published yet.
+The current release is `0.8.0-beta.1` open beta. The runtime can play single emitters and event graphs. The editor app can author those graphs and export JSON. Hosted playground and editor builds are listed above. The npm package is not published yet.
