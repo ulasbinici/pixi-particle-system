@@ -1,6 +1,6 @@
 # Roadmap
 
-This repository will ship a PixiJS 8 particle system and a visual editor. Runtime applications load a JSON effect. The editor authors that JSON. Playground hosts both during development.
+This repository will ship a PixiJS 8 particle system and a visual editor. Runtime applications load a JSON effect. The editor authors that JSON. The playground plays configs through the runtime API.
 
 **Current milestone: v0.7 · Playground and editor hosting**
 
@@ -12,15 +12,15 @@ This repository will ship a PixiJS 8 particle system and a visual editor. Runtim
 - Keep simulation independent of the display object so a later Sprite or Spine renderer can be added.
 - Author complex effects as emitter nodes connected by events.
 - Export readable, versioned JSON that a game can load without the editor.
-- Publish the runtime and editor as npm packages.
+- Publish the runtime as an npm package.
 - Keep documentation complete enough for community developers to install, author, and play effects.
 
 ## Locked decisions
 
 | Topic | Decision |
 | --- | --- |
-| Independence | The packages do not depend on Orbit or any editor host. |
-| Packages | Runtime package, editor package, and a private playground app. |
+| Independence | The runtime does not depend on Orbit or any editor host. |
+| Packages | Runtime package, a private playground app, and a private editor app. |
 | Graph model | Each node is an emitter with a behavior stack. Edges are events. |
 | Clock | `update(deltaSeconds)` is always available. `autoUpdate` may attach to `Ticker.shared`. |
 | Renderer v1 | PixiJS 8 `ParticleContainer`. Particle state stays renderer-agnostic. |
@@ -30,18 +30,18 @@ This repository will ship a PixiJS 8 particle system and a visual editor. Runtim
 | Behaviors | Built-in and custom behaviors share one registry. JSON stays `{ type, ...fields }`. |
 | Language | Source, comments, UI copy, tests, and documentation are English. |
 | Git | Work lands on `dev`. `main` holds published versions. Each approved release is tagged. |
-| Hosting | Vercel will publish the playground and the editor. Production follows `main`. Preview follows `dev`. |
+| Hosting | Vercel will publish the playground and the editor as separate apps. Production follows `main`. Preview follows `dev`. |
 
-## Package layout
+## Layout
 
 | Path | Role |
 | --- | --- |
 | `packages/particles` | PixiJS 8 runtime. Loads effect JSON and owns emitters, behaviors, pooling, and graph playback. |
-| `packages/editor` | Svelte 5 and Svelte Flow authoring UI. Writes editor documents and runtime JSON. |
-| `apps/playground` | Local and Vercel host for runtime demos and the editor. |
+| `apps/playground` | Developer host for runtime demos and exported JSON. |
+| `apps/editor` | Svelte 5 and Svelte Flow authoring app. Writes editor documents and runtime JSON. |
 | `examples/` | Sample effects and integration snippets. |
 
-Temporary npm names: `@pixi-fx/particles` and `@pixi-fx/particle-editor`. Confirm the public names before the first publish.
+Temporary npm name: `@pixi-fx/particles`. Confirm the public name before the first publish.
 
 ## JSON
 
@@ -102,7 +102,7 @@ Completed.
 - Reject cycles and unreachable nodes during validation.
 - Play a chained Firework effect in the playground.
 
-### v0.6 · Editor package
+### v0.6 · Editor app
 
 Completed.
 
@@ -110,6 +110,9 @@ Completed.
 - Edit emitter settings and the behavior stack in an inspector, including registered custom behaviors.
 - Preview the selected emitter and the full graph with PixiJS.
 - Import and export editor documents and runtime JSON.
+- Keep the playground and editor as separate Vite apps.
+- Connect emitters from birth, death, interval, lifetime, and trigger ports.
+- Preview the effect in a floating, resizable window.
 
 ### v0.7 · Playground and editor hosting
 
@@ -120,7 +123,7 @@ Completed.
 ### v0.8 · First public release
 
 - Freeze the v1 JSON schema.
-- Publish both packages to npm.
+- Publish the runtime package to npm.
 - Tag the release on `main`.
 - Document versioning, changelog, and upgrade notes.
 

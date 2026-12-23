@@ -4,7 +4,7 @@ export default defineConfig({
   test: {
     include: [
       "packages/particles/src/**/*.test.ts",
-      "packages/editor/src/**/*.test.ts",
+      "apps/editor/src/**/*.test.ts",
     ],
   },
 });

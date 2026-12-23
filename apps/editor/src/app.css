@@ -1,0 +1,23 @@
+:root {
+  color-scheme: dark;
+  color: #e1e8f4;
+  background: #10141c;
+  font:
+    13px/1.35 "Segoe UI",
+    sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+}

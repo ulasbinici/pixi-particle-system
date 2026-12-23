@@ -1,6 +1,8 @@
 <script lang="ts">
+  import { GripVertical, Plus, Trash2 } from "@lucide/svelte";
   import { getBehavior, type EventKind } from "@pixi-fx/particles";
   import { behaviorChoices, createBehavior } from "./behaviors";
+  import { behaviorIcon } from "./behaviorIcons";
   import BehaviorFields from "./BehaviorFields.svelte";
   import { linkId } from "./document";
   import type { EditorDocument } from "./types";
@@ -9,11 +11,17 @@
     document = $bindable(),
     selectedNodeId,
     selectedEdgeId,
+    focusedBehavior,
+    focusKey,
+    dock = "right",
     onChange,
   }: {
     document: EditorDocument;
     selectedNodeId: string | null;
     selectedEdgeId: string | null;
+    focusedBehavior: string | null;
+    focusKey: number;
+    dock?: "left" | "right";
     onChange: () => void;
   } = $props();
 
@@ -36,6 +44,8 @@
   });
 
   let addType = $state("speed");
+  let dragIndex = $state<number | null>(null);
+  let overIndex = $state<number | null>(null);
 
   function usedTypes() {
     return new Set(node?.emitter.behaviors.map((behavior) => behavior.type) ?? []);
@@ -56,13 +66,36 @@
     onChange();
   }
 
-  function moveBehavior(index: number, offset: number) {
-    if (!node) return;
-    const next = index + offset;
-    if (next < 0 || next >= node.emitter.behaviors.length) return;
+  function reorderBehavior(from: number, to: number) {
+    if (!node || from === to) return;
     const behaviors = node.emitter.behaviors;
-    [behaviors[index], behaviors[next]] = [behaviors[next], behaviors[index]];
+    if (from < 0 || to < 0 || from >= behaviors.length || to >= behaviors.length) return;
+    const [item] = behaviors.splice(from, 1);
+    behaviors.splice(to, 0, item);
     onChange();
+  }
+
+  function startReorder(index: number, event: PointerEvent) {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    dragIndex = index;
+    overIndex = index;
+    const onMove = (next: PointerEvent) => {
+      const target = window.document
+        .elementFromPoint(next.clientX, next.clientY)
+        ?.closest("[data-behavior-index]");
+      if (target instanceof HTMLElement && target.dataset.behaviorIndex)
+        overIndex = Number(target.dataset.behaviorIndex);
+    };
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      if (dragIndex !== null && overIndex !== null) reorderBehavior(dragIndex, overIndex);
+      dragIndex = null;
+      overIndex = null;
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
   }
 
   function removeBehavior(index: number) {
@@ -84,9 +117,18 @@
     link.inherit ??= {};
     return link.inherit;
   }
+
+  function focusSection(section: HTMLElement) {
+    focusKey;
+    section.scrollIntoView({ block: "nearest" });
+    const field = section.querySelector<HTMLElement>(
+      "input:not([disabled]), select, textarea",
+    );
+    (field ?? section).focus({ preventScroll: true });
+  }
 </script>
 
-<aside>
+<aside class={{ left: dock === "left" }}>
   {#if link}
     <h2>Link</h2>
     <p>{link.from} → {link.to}</p>
@@ -326,16 +368,47 @@
           <option value={choice.type}>{choice.title}</option>
         {/each}
       </select>
-      <button type="button" onclick={addBehavior}>Add</button>
+      <button class="icon" type="button" title="Add behavior" aria-label="Add behavior" onclick={addBehavior}>
+        <Plus size={14} />
+      </button>
     </div>
-    {#each node.emitter.behaviors as behavior, index (behavior.type + index)}
-      <section>
+    {#each node.emitter.behaviors as behavior, index (behavior.type)}
+      {const Icon = $derived(behaviorIcon(behavior.type))}
+      {const title = $derived(getBehavior(behavior.type)?.editor.title ?? behavior.type)}
+      <section
+        class={{
+          focused: focusedBehavior === behavior.type,
+          dragging: dragIndex === index,
+          over: overIndex === index && dragIndex !== index,
+        }}
+        data-behavior-index={index}
+        tabindex="-1"
+        {@attach focusedBehavior === behavior.type ? focusSection : undefined}
+      >
         <header>
-          <strong>{getBehavior(behavior.type)?.editor.title ?? behavior.type}</strong>
+          <strong>
+            <button
+              class="icon grip"
+              type="button"
+              title="Drag to reorder"
+              aria-label="Drag to reorder {title}"
+              onpointerdown={(event) => startReorder(index, event)}
+            >
+              <GripVertical size={14} />
+            </button>
+            <Icon size={13} />
+            {title}
+          </strong>
           <div>
-            <button type="button" onclick={() => moveBehavior(index, -1)}>Up</button>
-            <button type="button" onclick={() => moveBehavior(index, 1)}>Down</button>
-            <button type="button" onclick={() => removeBehavior(index)}>Remove</button>
+            <button
+              class="icon"
+              type="button"
+              title="Remove behavior"
+              aria-label="Remove behavior"
+              onclick={() => removeBehavior(index)}
+            >
+              <Trash2 size={14} />
+            </button>
           </div>
         </header>
         <BehaviorFields bind:behavior={node.emitter.behaviors[index]} {onChange} />
@@ -362,14 +435,21 @@
   aside {
     display: grid;
     align-content: start;
-    gap: 0.65rem;
-    padding: 0.9rem;
+    gap: 0.4rem;
+    padding: 0.7rem 0.75rem 1rem;
     overflow: auto;
     overflow-x: hidden;
     min-height: 0;
     min-width: 0;
-    border-left: 1px solid #243044;
-    background: #141b27;
+    border-left: 1px solid #354052;
+    background: #1b1e25;
+    color: #e1e8f4;
+    font-size: 13px;
+  }
+
+  aside.left {
+    border-left: 0;
+    border-right: 1px solid #354052;
   }
 
   h2,
@@ -379,34 +459,88 @@
     margin: 0;
   }
 
+  h2,
+  h3 {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #a5b3c8;
+  }
+
+  h3 {
+    margin-top: 0.35rem;
+  }
+
+  p {
+    color: #a5b3c8;
+  }
+
   label,
   .add,
-  section,
   header {
     display: grid;
-    gap: 0.3rem;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  label {
+    color: #a5b3c8;
   }
 
   .check {
     grid-template-columns: auto 1fr;
-    align-items: center;
   }
 
   .add,
   header {
     grid-template-columns: 1fr auto;
+  }
+
+  header strong {
+    display: inline-flex;
     align-items: center;
+    gap: 0.35rem;
+    font-size: 13px;
+    font-weight: 600;
+    color: #cdd6e7;
   }
 
   header div {
     display: flex;
-    gap: 0.25rem;
+    gap: 0.2rem;
   }
 
   section {
-    padding: 0.65rem;
-    border: 1px solid #243044;
-    border-radius: 0.55rem;
+    display: grid;
+    gap: 0.4rem;
+    padding: 0.45rem 0.5rem 0.55rem;
+    border: 1px solid #354052;
+    border-radius: 6px;
+    background: #1d2330;
+  }
+
+  section.focused {
+    border-color: #6ee6c6;
+    box-shadow: 0 0 0 1px #6ee6c655;
+  }
+
+  section.dragging {
+    opacity: 0.55;
+  }
+
+  section.over {
+    border-color: #c3a0ff;
+  }
+
+  button.grip {
+    cursor: grab;
+    color: #9eb0c8;
+  }
+
+  button.grip:active {
+    cursor: grabbing;
   }
 
   input,
@@ -414,11 +548,13 @@
   button {
     border: 1px solid #3a4a63;
     background: #121925;
-    color: inherit;
-    border-radius: 0.4rem;
-    padding: 0.3rem 0.45rem;
+    color: #e1e8f4;
+    border-radius: 5px;
+    padding: 0.2rem 0.45rem;
     min-width: 0;
     max-width: 100%;
+    height: 28px;
+    font: inherit;
   }
 
   input,
@@ -426,7 +562,27 @@
     width: 100%;
   }
 
+  input:focus,
+  select:focus {
+    outline: none;
+    border-color: #6ee6c6;
+  }
+
   button {
     cursor: pointer;
+  }
+
+  button.icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    background: transparent;
+  }
+
+  button.icon:hover {
+    background: #2a3344;
   }
 </style>

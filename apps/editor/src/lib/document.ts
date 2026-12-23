@@ -5,6 +5,7 @@ import {
   normalizeEffect,
   type EffectConfig,
   type EffectLink,
+  type EventKind,
   type GraphEffectConfig,
 } from "@pixi-fx/particles";
 import type { EditorDocument, EditorNodeLayout, PreviewMode } from "./types";
@@ -20,7 +21,7 @@ function layoutFor(nodes: { id: string }[], existing: EditorNodeLayout[] = []) {
       found ?? {
         id: node.id,
         x: 80 + (index % 3) * 280,
-        y: 80 + Math.floor(index / 3) * 160,
+        y: 80 + Math.floor(index / 3) * 240,
         label: node.id,
       }
     );
@@ -144,19 +145,29 @@ export function removeNodes(document: EditorDocument, ids: string[]) {
   document.layout = document.layout.filter((item) => !remove.has(item.id));
 }
 
-export function addLink(document: EditorDocument, from: string, to: string) {
+const EVENTS = new Set<EventKind>(["birth", "death", "interval", "lifetime", "trigger"]);
+
+export function addLink(
+  document: EditorDocument,
+  from: string,
+  to: string,
+  event: EventKind = "death",
+) {
   if (from === to) throw new Error("Cannot connect an emitter to itself");
+  if (!EVENTS.has(event)) throw new Error(`Unknown event: ${event}`);
   const links = document.effect.links ?? [];
-  if (links.some((link) => link.from === from && link.to === to))
-    throw new Error("Those emitters are already connected");
+  if (links.some((link) => link.from === from && link.to === to && link.event === event))
+    throw new Error("Those emitters already share that event");
   const link: EffectLink = {
     from,
     to,
-    event: "death",
+    event,
     count: 1,
     probability: 1,
     delay: 0,
   };
+  if (event === "interval") link.interval = 0.25;
+  if (event === "lifetime") link.at = 1;
   document.effect.links = [...links, link];
   try {
     checkEffect(toRuntimeEffect(document));

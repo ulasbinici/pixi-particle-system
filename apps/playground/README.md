@@ -1,6 +1,6 @@
 # Playground
 
-Local host for the runtime and editor packages.
+Local developer host for the particle runtime.
 
 From the repository root:
 
@@ -9,4 +9,4 @@ npm install
 npm run dev
 ```
 
-Use the preset buttons to switch effects. Click the stage to move the emitter. Explosion retriggers on click. Open the Editor tab to author emitters, connect events, preview the graph, and export JSON.
+The playground runs at `http://localhost:5173/`. Use the preset buttons to switch effects. Click the stage to move the emitter. Explosion and Firework retrigger on click. This app plays configs through the particle API. Authoring JSON belongs in the editor.

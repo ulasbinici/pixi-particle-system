@@ -10,6 +10,7 @@
   import "@xyflow/svelte/style.css";
   import EmitterNode from "./EmitterNode.svelte";
   import FitView from "./FitView.svelte";
+  import { setEditorUi } from "./editorUi";
   import type { EmitterNodeData } from "./flow";
 
   let {
@@ -20,6 +21,7 @@
     onBeforeDelete,
     onSelection,
     onMoveNodes,
+    onFocusBehavior,
     fitKey,
   }: {
     nodes: Node<EmitterNodeData>[];
@@ -29,10 +31,17 @@
     onBeforeDelete: (payload: { nodes: Node[]; edges: Edge[] }) => boolean;
     onSelection: (payload: { nodes: Node[]; edges: Edge[] }) => void;
     onMoveNodes: (nodes: Node[]) => void;
+    onFocusBehavior: (nodeId: string, behaviorType: string) => void;
     fitKey: number;
   } = $props();
 
   const nodeTypes = { emitter: EmitterNode };
+
+  setEditorUi({
+    focusBehavior(nodeId, behaviorType) {
+      onFocusBehavior(nodeId, behaviorType);
+    },
+  });
 </script>
 
 <div class="canvas">
@@ -48,7 +57,7 @@
     onselectionchange={onSelection}
     onnodedragstop={({ nodes: moved }) => onMoveNodes(moved)}
   >
-    <Background />
+    <Background bgColor="#10141c" patternColor="#2a3344" gap={22} />
     <Controls />
     <FitView {fitKey} />
   </SvelteFlow>
@@ -60,10 +69,14 @@
     height: 100%;
     min-height: 0;
     overflow: hidden;
-    background: #0d1118;
+    background: #10141c;
   }
 
   .canvas :global(.svelte-flow) {
-    background: #0d1118;
+    background: #10141c;
+  }
+
+  .canvas :global(.svelte-flow__edge-text) {
+    font-size: 11px;
   }
 </style>

@@ -1,20 +1,20 @@
 # PixiJS Particle System
 
-PixiJS 8 particle runtime and visual editor.
+PixiJS 8 particle runtime, a private playground, and a visual editor.
 
-Runtime applications load effect JSON. The editor authors that JSON. The playground hosts both during development.
+Runtime applications load effect JSON. The playground is a developer host that plays those configs through the particle API. The editor authors the JSON.
 
 See [roadmap.md](roadmap.md) for milestones and locked decisions.
 
-## Packages
+## Layout
 
 | Path | Package | Purpose |
 | --- | --- | --- |
 | `packages/particles` | `@pixi-fx/particles` | Load effect JSON and play particles in a PixiJS 8 application. |
-| `packages/editor` | `@pixi-fx/particle-editor` | Author emitters, behaviors, and event graphs, then export JSON. |
-| `apps/playground` | private | Develop and preview both packages. |
+| `apps/playground` | private | Play presets and exported JSON through the runtime API. |
+| `apps/editor` | private | Author emitters, behaviors, and event graphs, then export JSON. |
 
-Package names are temporary until the first npm publish.
+The runtime package name is temporary until the first npm publish. The editor is an app, not a published package.
 
 ## Requirements
 
@@ -26,9 +26,10 @@ Package names are temporary until the first npm publish.
 ```sh
 npm install
 npm run dev
+npm run dev:editor
 ```
 
-`npm run dev` starts the playground. `npm run build` typechecks and builds every workspace. `npm run check` runs TypeScript and Svelte checks. `npm test` runs runtime unit tests.
+`npm run dev` starts the playground at `http://localhost:5173/`. `npm run dev:editor` starts the editor at `http://localhost:5174/`. `npm run build` typechecks and builds every workspace. `npm run check` runs TypeScript and Svelte checks. `npm test` runs unit tests.
 
 ## Runtime quick start
 
@@ -47,7 +48,11 @@ The host supplies the PixiJS `Texture`. See [docs/runtime.md](docs/runtime.md), 
 
 ## Playground
 
-Open the playground, pick a preset, then click the stage to move the emitter. Firework chains a rocket death into a burst. Sparks and Coins use atlas frames. Pause and Restart are on the toolbar. Switch to the Editor tab to author a graph, preview it, and export JSON.
+Open the playground, pick a preset, then click the stage to move the emitter. Firework chains a rocket death into a burst. Sparks and Coins use atlas frames. Pause and Restart are on the toolbar. Use this app to test runtime configs the way a game would.
+
+## Editor
+
+Open the editor to build a graph, preview it in a floating window, and export editor or runtime JSON. Connect emitters from an event port: birth, death, interval, lifetime, or trigger.
 
 ## Git
 
@@ -55,4 +60,4 @@ Work lands on `dev`. `main` holds published versions. Each approved release is t
 
 ## Status
 
-The runtime can play single emitters and event graphs. The editor can author those graphs and export JSON.
+The runtime can play single emitters and event graphs. The editor app can author those graphs and export JSON.

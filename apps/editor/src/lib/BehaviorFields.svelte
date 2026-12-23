@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Plus, Trash2 } from "@lucide/svelte";
   import { getBehaviorEditor, type Behavior, type Stop } from "@pixi-fx/particles";
 
   let { behavior = $bindable(), onChange }: { behavior: Behavior; onChange: () => void } = $props();
@@ -119,7 +120,15 @@
         <div class="stops">
           <div class="stops-head">
             <span>{field.label}</span>
-            <button type="button" onclick={() => addStop(field.name, field.kind)}>Add stop</button>
+            <button
+              class="icon"
+              type="button"
+              title="Add stop"
+              aria-label="Add stop"
+              onclick={() => addStop(field.name, field.kind)}
+            >
+              <Plus size={14} />
+            </button>
           </div>
           {#each stopsValue(field.name) as stop, index (index)}
             <div class="stop">
@@ -155,7 +164,15 @@
                   }}
                 />
               {/if}
-              <button type="button" onclick={() => removeStop(field.name, index)}>Remove</button>
+              <button
+                class="icon"
+                type="button"
+                title="Remove stop"
+                aria-label="Remove stop"
+                onclick={() => removeStop(field.name, index)}
+              >
+                <Trash2 size={14} />
+              </button>
             </div>
           {/each}
         </div>
@@ -170,29 +187,33 @@
   .fields,
   .stops {
     display: grid;
-    gap: 0.55rem;
+    gap: 0.3rem;
   }
 
   label,
   .stops-head,
   .stop {
     display: grid;
-    gap: 0.3rem;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  label {
+    grid-template-columns: 7.2rem minmax(0, 1fr);
+    color: #a5b3c8;
   }
 
   .check {
     grid-template-columns: auto 1fr;
-    align-items: center;
   }
 
   .stops-head,
   .stop {
     grid-template-columns: 1fr auto;
-    align-items: center;
   }
 
   .stop {
-    grid-template-columns: 4.5rem 1fr auto;
+    grid-template-columns: 4.2rem 1fr auto;
   }
 
   input,
@@ -200,11 +221,13 @@
   button {
     border: 1px solid #3a4a63;
     background: #121925;
-    color: inherit;
-    border-radius: 0.4rem;
-    padding: 0.3rem 0.45rem;
+    color: #e1e8f4;
+    border-radius: 5px;
+    padding: 0.2rem 0.45rem;
     min-width: 0;
     max-width: 100%;
+    height: 28px;
+    font: inherit;
   }
 
   input,
@@ -212,7 +235,31 @@
     width: 100%;
   }
 
+  input[type="color"] {
+    padding: 0.1rem;
+  }
+
+  input:focus,
+  select:focus {
+    outline: none;
+    border-color: #6ee6c6;
+  }
+
   button {
     cursor: pointer;
+  }
+
+  button.icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    background: transparent;
+  }
+
+  button.icon:hover {
+    background: #2a3344;
   }
 </style>

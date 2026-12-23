@@ -36,17 +36,26 @@ describe("editor documents", () => {
   it("adds emitters and death links", () => {
     const document = createEmptyDocument();
     const id = addEmitter(document);
-    addLink(document, "emitter", id);
+    addLink(document, "emitter", id, "death");
     expect(document.effect.nodes).toHaveLength(2);
     expect(document.effect.links).toHaveLength(1);
     expect(toRuntimeEffect(document)).toHaveProperty("nodes");
   });
 
+  it("allows different events between the same emitters", () => {
+    const document = createEmptyDocument();
+    const id = addEmitter(document);
+    addLink(document, "emitter", id, "death");
+    addLink(document, "emitter", id, "interval");
+    expect(document.effect.links).toHaveLength(2);
+    expect(document.effect.links?.[1]?.interval).toBe(0.25);
+  });
+
   it("rejects a cycle and keeps the previous links", () => {
     const document = createEmptyDocument();
     const id = addEmitter(document);
-    addLink(document, "emitter", id);
-    expect(() => addLink(document, id, "emitter")).toThrow(/cycle/);
+    addLink(document, "emitter", id, "death");
+    expect(() => addLink(document, id, "emitter", "birth")).toThrow(/cycle/);
     expect(document.effect.links).toHaveLength(1);
   });
 });
