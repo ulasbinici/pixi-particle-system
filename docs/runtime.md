@@ -1,0 +1,53 @@
+# Runtime
+
+`@pixi-fx/particles` plays a single emitter from JSON or an `EmitterConfig` object.
+
+## Install
+
+The package is not published yet. Inside this repository, import it from the workspace:
+
+```ts
+import { ParticleEffect, getPreset } from "@pixi-fx/particles";
+```
+
+The host application supplies `pixi.js` and a `Texture`. The runtime does not load URLs.
+
+## Play an effect
+
+```ts
+import { Application, Texture } from "pixi.js";
+import { ParticleEffect, getPreset } from "@pixi-fx/particles";
+
+const app = new Application();
+await app.init({ resizeTo: window });
+document.body.appendChild(app.canvas);
+
+const effect = new ParticleEffect({
+  texture: Texture.WHITE,
+  config: getPreset("fountain"),
+  autoUpdate: true,
+});
+
+app.stage.addChild(effect.view);
+```
+
+`autoUpdate: true` attaches the effect to `Ticker.shared`. Games with their own loop can leave `autoUpdate` false and call `effect.update(deltaSeconds)`.
+
+## Controls
+
+| Member | Purpose |
+| --- | --- |
+| `effect.view` | Display object to add to the stage. |
+| `effect.emit` | Start or stop spawning. Live particles continue to age. |
+| `effect.update(deltaSeconds)` | Advance the simulation. |
+| `effect.reset()` | Clear particles and restore the seed. |
+| `effect.particleCount` | Number of live particles. |
+| `effect.destroy()` | Detach the ticker and release the renderer. |
+
+## Coordinates
+
+Positive Y points down. Angle `0` points right. Angle `-90` points up. Angles are degrees.
+
+## Texture frames
+
+A `texture` behavior may store a frame name for the editor. The runtime currently draws the `Texture` passed by the host. Pass an already sliced atlas frame when a specific region is required.

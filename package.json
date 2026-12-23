@@ -10,9 +10,13 @@
   "scripts": {
     "dev": "npm run dev --workspace @pixi-fx/playground",
     "build": "npm run build --workspaces --if-present",
-    "check": "npm run check --workspaces --if-present"
+    "check": "npm run check --workspaces --if-present",
+    "test": "vitest run"
   },
   "engines": {
     "node": ">=20"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
   }
 }

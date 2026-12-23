@@ -2,9 +2,9 @@
 
 This repository will ship a PixiJS 8 particle system and a visual editor. Runtime applications load a JSON effect. The editor authors that JSON. Playground hosts both during development.
 
-**Current milestone: v0.2 · Single emitter runtime**
+**Current milestone: v0.4 · Event graph runtime**
 
-**Next milestone: v0.3 · Runtime API and docs**
+**Next milestone: v0.5 · Editor package**
 
 ## Product goals
 
@@ -64,6 +64,8 @@ Completed.
 
 ### v0.2 · Single emitter runtime
 
+Completed.
+
 - Add effect JSON types, defaults, and validation.
 - Implement one emitter with pooling, lifetime, rate, burst, and max particles.
 - Drive playback with `update(deltaSeconds)` and optional `autoUpdate`.
@@ -72,6 +74,8 @@ Completed.
 - Show a live emitter in the playground.
 
 ### v0.3 · Runtime API and docs
+
+Completed.
 
 - Document install, texture ownership, ticker usage, and cleanup.
 - Add playground presets for trail, fountain, explosion, and snow.

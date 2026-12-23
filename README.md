@@ -28,7 +28,26 @@ npm install
 npm run dev
 ```
 
-`npm run dev` starts the playground. `npm run build` typechecks and builds every workspace. `npm run check` runs TypeScript and Svelte checks.
+`npm run dev` starts the playground. `npm run build` typechecks and builds every workspace. `npm run check` runs TypeScript and Svelte checks. `npm test` runs runtime unit tests.
+
+## Runtime quick start
+
+```ts
+import { ParticleEffect, getPreset } from "@pixi-fx/particles";
+
+const effect = new ParticleEffect({
+  texture,
+  config: getPreset("fountain"),
+  autoUpdate: true,
+});
+app.stage.addChild(effect.view);
+```
+
+The host supplies the PixiJS `Texture`. See [docs/runtime.md](docs/runtime.md) and [docs/json.md](docs/json.md).
+
+## Playground
+
+Open the playground, pick Trail, Fountain, Explosion, or Snow, then click the stage to move the emitter. Pause and Restart are on the toolbar.
 
 ## Git
 
@@ -36,4 +55,4 @@ Work lands on `dev`. `main` holds published versions. Each approved release is t
 
 ## Status
 
-v0.1 establishes the workspace, package boundaries, and documentation. The emitter runtime starts in v0.2.
+The single-emitter runtime is ready for local testing. Graph playback and the visual editor come next.
