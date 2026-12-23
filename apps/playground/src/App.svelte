@@ -3,14 +3,13 @@
     checkEffect,
     getPreset,
     isEffectConfig,
-    presets,
     type EffectConfig,
     type PresetName,
   } from "@pixi-fx/particles";
   import ParticleStage from "./ParticleStage.svelte";
+  import PresetPicker from "./PresetPicker.svelte";
   import { usageSource } from "./usage";
 
-  const names = Object.keys(presets) as PresetName[];
   let preset = $state<PresetName>("fountain");
   let tab = $state<"json" | "usage">("json");
   let source = $state(JSON.stringify(getPreset("fountain"), null, 2));
@@ -65,13 +64,7 @@
 <main>
   <header>
     <strong>Particle Playground</strong>
-    <div class="presets">
-      {#each names as name (name)}
-        <button type="button" class={{ active: preset === name }} onclick={() => choose(name)}>
-          {presets[name].name}
-        </button>
-      {/each}
-    </div>
+    <PresetPicker value={preset} onChoose={choose} />
     <span class="grow"></span>
     <code>{count} particles</code>
     <button type="button" onclick={() => (playing = !playing)}>{playing ? "Pause" : "Play"}</button>
@@ -142,17 +135,12 @@
     min-height: 46px;
     padding: 0.4rem 0.75rem;
     border-bottom: 1px solid #243044;
+    white-space: nowrap;
   }
 
   header strong {
     margin-right: 0.4rem;
     white-space: nowrap;
-  }
-
-  .presets {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.3rem;
   }
 
   .grow {
