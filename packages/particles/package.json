@@ -1,7 +1,17 @@
 {
   "name": "pixi-particle-graph",
-  "version": "0.8.0-beta.1",
-  "description": "PixiJS 8 particle runtime",
+  "version": "0.8.0-beta.2",
+  "description": "PixiJS 8 particle runtime for versioned emitter and event-graph JSON",
+  "keywords": [
+    "pixi",
+    "pixijs",
+    "pixi.js",
+    "particles",
+    "particle-system",
+    "vfx",
+    "emitter",
+    "webgl"
+  ],
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -33,6 +43,9 @@
     "directory": "packages/particles"
   },
   "homepage": "https://github.com/ulasbinici/pixi-particle-system#readme",
+  "bugs": {
+    "url": "https://github.com/ulasbinici/pixi-particle-system/issues"
+  },
   "peerDependencies": {
     "pixi.js": "^8.0.0"
   },

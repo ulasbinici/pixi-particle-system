@@ -5,9 +5,13 @@
 - Rename the runtime package to `pixi-particle-graph`.
 - Publish compiled JavaScript and declaration files, while the editor and playground keep using the TypeScript source.
 
+## 0.8.0-beta.2
+
+- Add npm package links, install notes, and runtime examples to the published README.
+
 ## 0.8.0-beta.1
 
-Open beta. The npm package is not published yet.
+Open beta. The public npm package is `pixi-particle-graph`.
 
 - Host the playground and editor as separate apps.
 - Publish the playground and editor to GitHub Pages.

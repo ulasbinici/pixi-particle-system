@@ -8,7 +8,7 @@
 npm install pixi-particle-graph pixi.js
 ```
 
-The current npm release is the `0.8.0-beta.1` open beta:
+The current npm release is the `0.8.0-beta.2` open beta:
 
 ```sh
 npm install pixi-particle-graph@beta
