@@ -42,4 +42,4 @@ export type {
   Stop,
 } from "./types.js";
 
-export const particlesVersion = "0.8.0-beta.1";
+export const particlesVersion = "0.8.0-beta.2";
