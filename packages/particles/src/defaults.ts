@@ -1,4 +1,4 @@
-import type { EffectConfig, EmitterConfig, SingleEffectConfig } from "./types";
+import type { EffectConfig, EmitterConfig, SingleEffectConfig } from "./types.js";
 
 export const defaultEmitter: EmitterConfig = {
   lifetime: { min: 0.6, max: 1.1 },

@@ -1,5 +1,5 @@
-import { parseColor } from "./color";
-import type { NumberRange, Stop } from "./types";
+import { parseColor } from "./color.js";
+import type { NumberRange, Stop } from "./types.js";
 
 export function fail(message: string): never {
   throw new Error(message);

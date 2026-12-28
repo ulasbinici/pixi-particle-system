@@ -1,8 +1,8 @@
-import { compileBehaviors, type CompiledBehaviors } from "./behaviors";
-import { createParticle, resetParticle } from "./particle";
-import { createRandom, rangeValue } from "./random";
-import type { EmitterConfig, InheritConfig, ParticleState, SpawnOrigin } from "./types";
-import { checkEmitter } from "./validate";
+import { compileBehaviors, type CompiledBehaviors } from "./behaviors.js";
+import { createParticle, resetParticle } from "./particle.js";
+import { createRandom, rangeValue } from "./random.js";
+import type { EmitterConfig, InheritConfig, ParticleState, SpawnOrigin } from "./types.js";
+import { checkEmitter } from "./validate.js";
 
 export class Emitter {
   readonly particles: ParticleState[] = [];

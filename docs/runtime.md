@@ -1,13 +1,23 @@
 # Runtime
 
-`@pixi-fx/particles` plays a single emitter or an event graph from JSON.
+`pixi-particle-graph` plays a single emitter or an event graph from JSON.
 
 ## Install
 
-The package is in open beta and is not published to npm yet. Inside this repository, import it from the workspace:
+```sh
+npm install pixi-particle-graph pixi.js
+```
+
+The current npm release is the `0.8.0-beta.1` open beta:
+
+```sh
+npm install pixi-particle-graph@beta
+```
+
+Inside this repository, the playground and editor import the TypeScript source from the workspace.
 
 ```ts
-import { ParticleEffect, getPreset } from "@pixi-fx/particles";
+import { ParticleEffect, getPreset } from "pixi-particle-graph";
 ```
 
 The host application supplies `pixi.js` and a `Texture`. The runtime does not load URLs.
@@ -16,7 +26,7 @@ The host application supplies `pixi.js` and a `Texture`. The runtime does not lo
 
 ```ts
 import { Application, Texture } from "pixi.js";
-import { ParticleEffect, getPreset } from "@pixi-fx/particles";
+import { ParticleEffect, getPreset } from "pixi-particle-graph";
 
 const app = new Application();
 await app.init({ resizeTo: window });

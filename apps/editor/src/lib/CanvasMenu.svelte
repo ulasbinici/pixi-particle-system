@@ -7,7 +7,7 @@
     Scissors,
     Trash2,
   } from "@lucide/svelte";
-  import type { PresetName } from "@pixi-fx/particles";
+  import type { PresetName } from "pixi-particle-graph";
 
   type PresetChoice = {
     id: PresetName;

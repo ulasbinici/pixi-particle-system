@@ -1,4 +1,4 @@
-import type { BehaviorDefinition, BehaviorEditorMeta } from "./types";
+import type { BehaviorDefinition, BehaviorEditorMeta } from "./types.js";
 
 const definitions = new Map<string, BehaviorDefinition>();
 

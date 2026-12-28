@@ -9,7 +9,7 @@
     type Viewport,
   } from "@xyflow/svelte";
   import "@xyflow/svelte/style.css";
-  import type { PresetName } from "@pixi-fx/particles";
+  import type { PresetName } from "pixi-particle-graph";
   import CanvasMenu from "./CanvasMenu.svelte";
   import EmitterNode from "./EmitterNode.svelte";
   import FitView from "./FitView.svelte";

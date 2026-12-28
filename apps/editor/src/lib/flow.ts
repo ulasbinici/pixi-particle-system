@@ -1,5 +1,5 @@
 import type { Edge, Node } from "@xyflow/svelte";
-import { getBehavior, type Behavior } from "@pixi-fx/particles";
+import { getBehavior, type Behavior } from "pixi-particle-graph";
 import type { EditorDocument } from "./types";
 import { linkId } from "./document";
 

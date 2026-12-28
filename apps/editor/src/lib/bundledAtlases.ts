@@ -1,4 +1,4 @@
-import type { Behavior, EffectConfig, PresetName } from "@pixi-fx/particles";
+import type { Behavior, EffectConfig, PresetName } from "pixi-particle-graph";
 import { activateAsset, BUILTIN_ASSET_ID, importAssetFiles, importVfxAtlas } from "./assets";
 import type { EditorAssets } from "./types";
 

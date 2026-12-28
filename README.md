@@ -10,11 +10,11 @@ See [roadmap.md](roadmap.md) for milestones and locked decisions.
 
 | Path | Package | Purpose |
 | --- | --- | --- |
-| `packages/particles` | `@pixi-fx/particles` | Load effect JSON and play particles in a PixiJS 8 application. |
+| `packages/particles` | `pixi-particle-graph` | Load effect JSON and play particles in a PixiJS 8 application. |
 | `apps/playground` | private | Play presets and exported JSON through the runtime API. |
 | `apps/editor` | private | Author emitters, behaviors, and event graphs, then export JSON. |
 
-The current version is `0.8.0-beta.1` open beta. The runtime package name is temporary until the first npm publish. The editor is an app, not a published package.
+The current version is `0.8.0-beta.1` open beta. The public runtime package name is `pixi-particle-graph`. The editor is an app, not a published package.
 
 ## Requirements
 
@@ -34,7 +34,7 @@ npm run dev:editor
 ## Runtime quick start
 
 ```ts
-import { ParticleEffect, getPreset } from "@pixi-fx/particles";
+import { ParticleEffect, getPreset } from "pixi-particle-graph";
 
 const effect = new ParticleEffect({
   texture,
@@ -45,7 +45,7 @@ const effect = new ParticleEffect({
 app.stage.addChild(effect.view);
 ```
 
-The host supplies the PixiJS `Texture`. See [docs/runtime.md](docs/runtime.md), [docs/json.md](docs/json.md), [docs/behaviors.md](docs/behaviors.md), [docs/editor.md](docs/editor.md), and [docs/authoring.md](docs/authoring.md).
+The host supplies the PixiJS `Texture`. After the npm publish, install with `npm install pixi-particle-graph@beta pixi.js`. See [docs/runtime.md](docs/runtime.md), [docs/json.md](docs/json.md), [docs/behaviors.md](docs/behaviors.md), [docs/editor.md](docs/editor.md), and [docs/authoring.md](docs/authoring.md).
 
 ## Live apps
 

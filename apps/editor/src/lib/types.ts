@@ -1,4 +1,4 @@
-import type { EmitterConfig, GraphEffectConfig } from "@pixi-fx/particles";
+import type { EmitterConfig, GraphEffectConfig } from "pixi-particle-graph";
 
 export type EditorNodeLayout = {
   id: string;

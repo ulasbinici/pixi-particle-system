@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getPreset } from "@pixi-fx/particles";
+import { getPreset } from "pixi-particle-graph";
 import {
   addEmitter,
   addLink,

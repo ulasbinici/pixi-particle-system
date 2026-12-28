@@ -5,7 +5,7 @@
     isEffectConfig,
     type EffectConfig,
     type PresetName,
-  } from "@pixi-fx/particles";
+  } from "pixi-particle-graph";
   import ParticleStage from "./ParticleStage.svelte";
   import PresetPicker from "./PresetPicker.svelte";
   import { usageSource } from "./usage";

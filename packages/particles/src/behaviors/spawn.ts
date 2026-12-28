@@ -1,7 +1,7 @@
-import { fail, isFiniteNumber } from "../check";
-import { mix } from "../random";
-import { registerBehavior } from "../registry";
-import type { Behavior, BehaviorDefinition } from "../types";
+import { fail, isFiniteNumber } from "../check.js";
+import { mix } from "../random.js";
+import { registerBehavior } from "../registry.js";
+import type { Behavior, BehaviorDefinition } from "../types.js";
 
 const DEG = Math.PI / 180;
 

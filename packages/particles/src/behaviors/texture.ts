@@ -1,6 +1,6 @@
-import { checkFrameList, fail, isFiniteNumber } from "../check";
-import { registerBehavior } from "../registry";
-import type { Behavior, BehaviorDefinition } from "../types";
+import { checkFrameList, fail, isFiniteNumber } from "../check.js";
+import { registerBehavior } from "../registry.js";
+import type { Behavior, BehaviorDefinition } from "../types.js";
 
 function asRecord(config: Behavior) {
   return config as Record<string, unknown>;

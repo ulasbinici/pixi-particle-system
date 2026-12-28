@@ -1,23 +1,23 @@
-import { ensureBuiltinBehaviors } from "./behaviors";
+import { ensureBuiltinBehaviors } from "./behaviors.js";
 
 ensureBuiltinBehaviors();
 
-export { ParticleEffect } from "./effect";
-export type { ParticleEffectOptions } from "./effect";
-export { Emitter } from "./emitter";
-export { ParticleGraph } from "./graph";
-export { normalizeEffect } from "./graph-config";
-export { defaultEffect, defaultEmitter, cloneEffect } from "./defaults";
-export { presets, getPreset } from "./presets";
-export type { PresetName } from "./presets";
-export { checkEffect, checkEmitter, isEffectConfig } from "./validate";
+export { ParticleEffect } from "./effect.js";
+export type { ParticleEffectOptions } from "./effect.js";
+export { Emitter } from "./emitter.js";
+export { ParticleGraph } from "./graph.js";
+export { normalizeEffect } from "./graph-config.js";
+export { defaultEffect, defaultEmitter, cloneEffect } from "./defaults.js";
+export { presets, getPreset } from "./presets.js";
+export type { PresetName } from "./presets.js";
+export { checkEffect, checkEmitter, isEffectConfig } from "./validate.js";
 export {
   getBehavior,
   getBehaviorEditor,
   hasBehavior,
   listBehaviors,
   registerBehavior,
-} from "./registry";
+} from "./registry.js";
 export type {
   Behavior,
   BehaviorDefinition,
@@ -40,6 +40,6 @@ export type {
   SpawnContext,
   SpawnOrigin,
   Stop,
-} from "./types";
+} from "./types.js";
 
-export const particlesVersion = "0.5.0";
+export const particlesVersion = "0.8.0-beta.1";

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Plus, Trash2 } from "@lucide/svelte";
-  import { getBehaviorEditor, type Behavior, type Stop } from "@pixi-fx/particles";
+  import { getBehaviorEditor, type Behavior, type Stop } from "pixi-particle-graph";
 
   let {
     behavior = $bindable(),

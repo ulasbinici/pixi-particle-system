@@ -1,4 +1,4 @@
-import type { Behavior, EffectConfig } from "@pixi-fx/particles";
+import type { Behavior, EffectConfig } from "pixi-particle-graph";
 
 function namedFrames(config: EffectConfig) {
   const names = new Set<string>();
@@ -30,7 +30,7 @@ export function usageSource(config: EffectConfig) {
   const framesOption = frames.length ? "  frames,\n" : "";
 
   return `import { Application, Texture } from "pixi.js";
-import { ParticleEffect, type EffectConfig } from "@pixi-fx/particles";
+import { ParticleEffect, type EffectConfig } from "pixi-particle-graph";
 
 const config: EffectConfig = ${JSON.stringify(config, null, 2)};
 

@@ -1,4 +1,4 @@
-import type { ParticleState } from "./types";
+import type { ParticleState } from "./types.js";
 
 export function createParticle(): ParticleState {
   return {

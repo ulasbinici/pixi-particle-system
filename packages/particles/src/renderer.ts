@@ -4,7 +4,7 @@ import {
   Rectangle,
   type Texture,
 } from "pixi.js";
-import type { BlendMode, ParticleState } from "./types";
+import type { BlendMode, ParticleState } from "./types.js";
 
 export class ParticleRenderer {
   readonly view: ParticleContainer<Particle>;

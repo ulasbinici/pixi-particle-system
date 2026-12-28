@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { ensureBuiltinBehaviors } from "./behaviors";
-import { defaultEffect } from "./defaults";
-import { Emitter } from "./emitter";
-import { getPreset } from "./presets";
-import { getBehaviorEditor, listBehaviors, registerBehavior } from "./registry";
-import { checkEffect } from "./validate";
+import { ensureBuiltinBehaviors } from "./behaviors.js";
+import { defaultEffect } from "./defaults.js";
+import { Emitter } from "./emitter.js";
+import { getPreset } from "./presets.js";
+import { getBehaviorEditor, listBehaviors, registerBehavior } from "./registry.js";
+import { checkEffect } from "./validate.js";
 
 ensureBuiltinBehaviors();
 

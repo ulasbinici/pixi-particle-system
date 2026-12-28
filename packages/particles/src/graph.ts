@@ -1,14 +1,14 @@
-import { Emitter } from "./emitter";
-import { normalizeEffect } from "./graph-config";
-import { createRandom } from "./random";
+import { Emitter } from "./emitter.js";
+import { normalizeEffect } from "./graph-config.js";
+import { createRandom } from "./random.js";
 import type {
   EffectConfig,
   EffectLink,
   EmitterConfig,
   ParticleState,
   SpawnOrigin,
-} from "./types";
-import { checkEffect, checkEmitter } from "./validate";
+} from "./types.js";
+import { checkEffect, checkEmitter } from "./validate.js";
 
 type PendingEvent = {
   remaining: number;

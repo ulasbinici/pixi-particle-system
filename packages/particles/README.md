@@ -1,11 +1,15 @@
-# @pixi-fx/particles
+# pixi-particle-graph
 
-PixiJS 8 particle runtime. Current version: `0.8.0-beta.1` open beta. The package is not published to npm yet.
+PixiJS 8 particle runtime. Current version: `0.8.0-beta.1` open beta.
+
+```sh
+npm install pixi-particle-graph@beta pixi.js
+```
 
 See [docs/runtime.md](../../docs/runtime.md), [docs/json.md](../../docs/json.md), and [docs/behaviors.md](../../docs/behaviors.md).
 
 ```ts
-import { ParticleEffect, getPreset } from "@pixi-fx/particles";
+import { ParticleEffect, getPreset } from "pixi-particle-graph";
 
 const effect = new ParticleEffect({
   texture,

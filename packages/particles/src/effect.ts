@@ -1,8 +1,8 @@
 import { Container, Ticker, type Texture } from "pixi.js";
-import type { Emitter } from "./emitter";
-import { ParticleGraph } from "./graph";
-import { ParticleRenderer } from "./renderer";
-import type { EffectConfig, EmitterConfig } from "./types";
+import type { Emitter } from "./emitter.js";
+import { ParticleGraph } from "./graph.js";
+import { ParticleRenderer } from "./renderer.js";
+import type { EffectConfig, EmitterConfig } from "./types.js";
 
 export type ParticleEffectOptions = {
   texture: Texture;

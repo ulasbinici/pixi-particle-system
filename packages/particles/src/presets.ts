@@ -1,11 +1,11 @@
-import { cloneEffect } from "./defaults";
+import { cloneEffect } from "./defaults.js";
 import type {
   Behavior,
   EffectConfig,
   EffectLink,
   EffectNode,
   EmitterConfig,
-} from "./types";
+} from "./types.js";
 
 const FIREWORK_LOOP = 2.68;
 

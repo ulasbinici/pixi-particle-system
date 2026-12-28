@@ -16,7 +16,7 @@
     Upload,
     X,
   } from "@lucide/svelte";
-  import { getPreset, presets, type EventKind, type PresetName } from "@pixi-fx/particles";
+  import { getPreset, presets, type EventKind, type PresetName } from "pixi-particle-graph";
   import type { Connection, Edge, Node } from "@xyflow/svelte";
   import AssetPanel from "./AssetPanel.svelte";
   import FloatWindow from "./FloatWindow.svelte";

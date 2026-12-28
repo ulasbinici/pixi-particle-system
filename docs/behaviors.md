@@ -6,14 +6,14 @@ An emitter owns a stack of behaviors. Each behavior has a `type` and the fields 
 { "type": "speed", "min": 80, "max": 160, "angle": -90, "spread": 40 }
 ```
 
-Importing `@pixi-fx/particles` registers the built-in behaviors. Use at most one spawn behavior and at most one texture behavior.
+Importing `pixi-particle-graph` registers the built-in behaviors. Use at most one spawn behavior and at most one texture behavior.
 
 ## Custom behaviors
 
 Register a behavior before loading an effect that uses it.
 
 ```ts
-import { registerBehavior, type ParticleState } from "@pixi-fx/particles";
+import { registerBehavior, type ParticleState } from "pixi-particle-graph";
 
 registerBehavior({
   type: "wind",

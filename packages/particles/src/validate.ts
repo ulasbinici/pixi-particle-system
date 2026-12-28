@@ -1,7 +1,7 @@
-import { ensureBuiltinBehaviors } from "./behaviors";
-import { checkRange, fail, isFiniteNumber } from "./check";
-import { isGraphEffect, rootNodeIds } from "./graph-config";
-import { getBehavior } from "./registry";
+import { ensureBuiltinBehaviors } from "./behaviors.js";
+import { checkRange, fail, isFiniteNumber } from "./check.js";
+import { isGraphEffect, rootNodeIds } from "./graph-config.js";
+import { getBehavior } from "./registry.js";
 import type {
   Behavior,
   EffectConfig,
@@ -9,7 +9,7 @@ import type {
   EffectNode,
   EmitterConfig,
   EventKind,
-} from "./types";
+} from "./types.js";
 
 const EVENTS = new Set<EventKind>(["birth", "death", "interval", "lifetime", "trigger"]);
 

@@ -3,7 +3,7 @@ import {
   listBehaviors,
   type Behavior,
   type BehaviorField,
-} from "@pixi-fx/particles";
+} from "pixi-particle-graph";
 
 function defaultStops(kind: "colorStops" | "numberStops") {
   if (kind === "colorStops") {

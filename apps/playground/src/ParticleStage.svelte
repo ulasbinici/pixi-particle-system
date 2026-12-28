@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Application, Graphics, Rectangle, Texture } from "pixi.js";
-  import { ParticleEffect, type EffectConfig } from "@pixi-fx/particles";
+  import { ParticleEffect, type EffectConfig } from "pixi-particle-graph";
   import { atlasKindFor, loadNamedAtlas } from "./atlas";
 
   let {

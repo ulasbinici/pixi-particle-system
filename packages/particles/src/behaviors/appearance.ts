@@ -1,8 +1,8 @@
-import { checkColorStops, checkStops, fail, isFiniteNumber } from "../check";
-import { mixColor, parseColor, sampleStops } from "../color";
-import { mix } from "../random";
-import { registerBehavior } from "../registry";
-import type { Behavior, BehaviorDefinition, BlendMode, Stop } from "../types";
+import { checkColorStops, checkStops, fail, isFiniteNumber } from "../check.js";
+import { mixColor, parseColor, sampleStops } from "../color.js";
+import { mix } from "../random.js";
+import { registerBehavior } from "../registry.js";
+import type { Behavior, BehaviorDefinition, BlendMode, Stop } from "../types.js";
 
 const BLEND = new Set<BlendMode>(["normal", "add", "multiply", "screen"]);
 

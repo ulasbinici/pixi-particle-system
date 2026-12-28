@@ -1,6 +1,6 @@
 <script lang="ts">
   import { GripVertical, Plus, Trash2 } from "@lucide/svelte";
-  import { getBehavior, type EventKind } from "@pixi-fx/particles";
+  import { getBehavior, type EventKind } from "pixi-particle-graph";
   import { behaviorChoices, createBehavior } from "./behaviors";
   import { behaviorIcon } from "./behaviorIcons";
   import BehaviorFields from "./BehaviorFields.svelte";

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { presets, type PresetName } from "@pixi-fx/particles";
+  import { presets, type PresetName } from "pixi-particle-graph";
 
   let {
     value,

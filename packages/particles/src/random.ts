@@ -1,4 +1,4 @@
-import type { NumberRange } from "./types";
+import type { NumberRange } from "./types.js";
 
 /** Mulberry32 generator. The same seed always produces the same sequence. */
 export function createRandom(seed: number) {

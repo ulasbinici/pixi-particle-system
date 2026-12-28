@@ -41,7 +41,7 @@ This repository will ship a PixiJS 8 particle system and a visual editor. Runtim
 | `apps/editor` | Svelte 5 and Svelte Flow authoring app. Writes editor documents and runtime JSON. |
 | `examples/` | Sample effects and integration snippets. |
 
-Temporary npm name: `@pixi-fx/particles`. Confirm the public name before the first publish.
+Public npm name: `pixi-particle-graph`.
 
 ## JSON
 

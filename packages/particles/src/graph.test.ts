@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { ParticleGraph } from "./graph";
-import { getPreset } from "./presets";
-import type { EmitterConfig, GraphEffectConfig } from "./types";
-import { checkEffect } from "./validate";
+import { ParticleGraph } from "./graph.js";
+import { getPreset } from "./presets.js";
+import type { EmitterConfig, GraphEffectConfig } from "./types.js";
+import { checkEffect } from "./validate.js";
 
 const spark = (seed: number, extras: Partial<EmitterConfig> = {}): EmitterConfig => ({
   lifetime: { min: 0.4, max: 0.4 },

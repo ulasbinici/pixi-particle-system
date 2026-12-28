@@ -1,4 +1,4 @@
-import type { Behavior } from "@pixi-fx/particles";
+import type { Behavior } from "pixi-particle-graph";
 
 export type SpawnShape =
   | { kind: "point" }

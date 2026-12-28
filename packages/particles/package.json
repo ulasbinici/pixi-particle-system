@@ -1,22 +1,38 @@
 {
-  "name": "@pixi-fx/particles",
+  "name": "pixi-particle-graph",
   "version": "0.8.0-beta.1",
   "description": "PixiJS 8 particle runtime",
   "license": "MIT",
   "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./src/index.ts",
-      "default": "./src/index.ts"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
     }
   },
   "files": [
-    "src"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "check": "tsc -p tsconfig.json --noEmit",
-    "build": "tsc -p tsconfig.json --noEmit"
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build"
   },
+  "publishConfig": {
+    "access": "public",
+    "tag": "beta"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ulasbinici/pixi-particle-system.git",
+    "directory": "packages/particles"
+  },
+  "homepage": "https://github.com/ulasbinici/pixi-particle-system#readme",
   "peerDependencies": {
     "pixi.js": "^8.0.0"
   },

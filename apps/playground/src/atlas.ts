@@ -1,5 +1,5 @@
 import { Rectangle, Texture } from "pixi.js";
-import type { Behavior, EffectConfig } from "@pixi-fx/particles";
+import type { Behavior, EffectConfig } from "pixi-particle-graph";
 
 export type AtlasKind = "builtin" | "bouble" | "particles" | "fx" | "vfx";
 

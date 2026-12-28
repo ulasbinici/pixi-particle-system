@@ -10,7 +10,7 @@ import {
   type EventKind,
   type GraphEffectConfig,
   type PresetName,
-} from "@pixi-fx/particles";
+} from "pixi-particle-graph";
 import { defaultAssets, normalizeAssets } from "./assets";
 import type {
   EditorDocument,

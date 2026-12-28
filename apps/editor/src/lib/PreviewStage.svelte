@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Maximize2, ZoomIn, ZoomOut } from "@lucide/svelte";
   import { Application, Graphics, Rectangle, Texture } from "pixi.js";
-  import { ParticleEffect, type EffectConfig } from "@pixi-fx/particles";
+  import { ParticleEffect, type EffectConfig } from "pixi-particle-graph";
   import { BUILTIN_FRAME_SIZE, defaultAssets, packedFrameSize } from "./assets";
   import SpawnGizmo from "./SpawnGizmo.svelte";
   import type { SpawnShape } from "./spawnShape";

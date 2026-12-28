@@ -4,7 +4,7 @@ import type {
   EffectNode,
   EmitterConfig,
   GraphEffectConfig,
-} from "./types";
+} from "./types.js";
 
 export function isEmitterConfig(value: unknown): value is EmitterConfig {
   return Boolean(

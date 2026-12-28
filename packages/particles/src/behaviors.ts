@@ -1,9 +1,9 @@
-import { registerAppearanceBehaviors } from "./behaviors/appearance";
-import { registerMotionBehaviors } from "./behaviors/motion";
-import { registerSpawnBehaviors } from "./behaviors/spawn";
-import { registerTextureBehaviors } from "./behaviors/texture";
-import { getBehavior } from "./registry";
-import type { Behavior, BehaviorInstance, BlendMode, ParticleState } from "./types";
+import { registerAppearanceBehaviors } from "./behaviors/appearance.js";
+import { registerMotionBehaviors } from "./behaviors/motion.js";
+import { registerSpawnBehaviors } from "./behaviors/spawn.js";
+import { registerTextureBehaviors } from "./behaviors/texture.js";
+import { getBehavior } from "./registry.js";
+import type { Behavior, BehaviorInstance, BlendMode, ParticleState } from "./types.js";
 
 let builtinsReady = false;
 

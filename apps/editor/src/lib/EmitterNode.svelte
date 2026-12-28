@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Handle, Position, type NodeProps } from "@xyflow/svelte";
-  import type { EventKind } from "@pixi-fx/particles";
+  import type { EventKind } from "pixi-particle-graph";
   import { behaviorIcon } from "./behaviorIcons";
   import { getEditorUi } from "./editorUi";
   import type { EmitterNodeData } from "./flow";

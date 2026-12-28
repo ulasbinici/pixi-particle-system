@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Rename the runtime package to `pixi-particle-graph`.
+- Publish compiled JavaScript and declaration files, while the editor and playground keep using the TypeScript source.
+
 ## 0.8.0-beta.1
 
 Open beta. The npm package is not published yet.
